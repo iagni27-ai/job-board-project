@@ -1,71 +1,247 @@
-import { categories, latestJobs } from "@/data/dummyJobs";
-import {
-  companyProfiles,
-  defaultJobDetail,
-  jobDetails,
-} from "@/data/dummyJobDetails";
+
+import { prisma } from "@/lib/prisma";
 
 export const PAGE_SIZE = 4;
 
-// Dummy belum punya tabel perusahaan, jadi id perusahaan dibuat dari urutan
-// kemunculan nama di data lowongan. Minggu 3: pakai id asli dari database.
-const companyNames = [...new Set(latestJobs.map((job) => job.company))];
+const LOGO_COLOR =
+  "bg-[#f3efe6] text-[#1f1b16] border border-[#e8e4dc]";
 
-export function getCategories() {
-  return categories.map(({ slug, name }) => ({ slug, name }));
+const JOB_TYPE_LABELS = {
+  full_time: "Full-time",
+  part_time: "Part-time",
+  kontrak: "Kontrak",
+  magang: "Magang",
+};
+
+const JOB_TYPE_VALUES = {
+  "Full-time": "full_time",
+  "Part-time": "part_time",
+  Kontrak: "kontrak",
+  Magang: "magang",
+};
+
+function formatSalary(min, max) {
+  const formatter = new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  });
+
+  if (min != null && max != null) {
+    return `${formatter.format(Number(min))} – ${formatter.format(Number(max))}`;
+  }
+
+  if (min != null) return `Mulai ${formatter.format(Number(min))}`;
+  if (max != null) return `Hingga ${formatter.format(Number(max))}`;
+
+  return "Gaji tidak dicantumkan";
 }
 
-export function getLocations() {
-  return [...new Set(latestJobs.map((job) => job.location))].sort();
+function formatDate(date) {
+  if (!date) return "Tidak dicantumkan";
+
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(date);
 }
 
-export function getJobTypes() {
-  return [...new Set(latestJobs.map((job) => job.type))];
+function formatPostedAt(date) {
+  const now = new Date();
+  const posted = new Date(date);
+  const difference = Math.max(0, now.getTime() - posted.getTime());
+  const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+
+  if (days === 0) return "Hari ini";
+  if (days === 1) return "1 hari lalu";
+  if (days < 7) return `${days} hari lalu`;
+  if (days < 30) return `${Math.floor(days / 7)} minggu lalu`;
+  if (days < 365) return `${Math.floor(days / 30)} bulan lalu`;
+
+  return `${Math.floor(days / 365)} tahun lalu`;
 }
 
-// Minggu 3: ganti isi fungsi-fungsi di bawah dengan pemanggilan API Zahra.
-// Bentuk parameter dan hasilnya sengaja dibuat sama supaya halaman tidak berubah.
+function mapJob(job) {
+  return {
+    id: job.id,
+    title: job.title,
+    company: job.company.name,
+    companyId: job.company.id,
+    location: job.location,
+    type: JOB_TYPE_LABELS[job.jobType] ?? job.jobType,
+    category: job.category.name,
+    categoryId: job.category.id,
+    salary: formatSalary(job.salaryMin, job.salaryMax),
+    salaryMin: job.salaryMin != null ? Number(job.salaryMin) : null,
+    salaryMax: job.salaryMax != null ? Number(job.salaryMax) : null,
+    postedAt: formatPostedAt(job.createdAt),
+    logoColor: LOGO_COLOR,
+    description: job.description,
+    responsibilities: job.responsibilities ?? [],
+    qualifications: job.qualifications ?? [],
+    deadline: formatDate(job.deadline),
+    status: job.status,
+    createdAt: job.createdAt,
+  };
+}
+
+export async function getCategories() {
+  return prisma.category.findMany({
+    select: {
+      slug: true,
+      name: true,
+    },
+    orderBy: {
+      name: "asc",
+    },
+  });
+}
+
+export async function getLocations() {
+  const locations = await prisma.job.findMany({
+    where: {
+      status: "aktif",
+    },
+    distinct: ["location"],
+    select: {
+      location: true,
+    },
+    orderBy: {
+      location: "asc",
+    },
+  });
+
+  return locations.map((item) => item.location);
+}
+
+export async function getJobTypes() {
+  const jobTypes = await prisma.job.findMany({
+    where: {
+      status: "aktif",
+    },
+    distinct: ["jobType"],
+    select: {
+      jobType: true,
+    },
+  });
+
+  return jobTypes.map(
+    (item) => JOB_TYPE_LABELS[item.jobType] ?? item.jobType,
+  );
+}
+
 export async function getJobs(filters = {}) {
   const {
     q = "",
     lokasi = "",
     kategori = [],
     tipe = [],
+    gajiMin,
+    gajiMax,
     urut = "terbaru",
     page = 1,
   } = filters;
 
-  const categoryNames = categories
-    .filter((item) => kategori.includes(item.slug))
-    .map((item) => item.name);
-  const keyword = q.toLowerCase();
+  const where = {
+    status: "aktif",
+  };
 
-  let result = latestJobs.filter((job) => {
-    if (kategori.length > 0 && !categoryNames.includes(job.category)) {
-      return false;
-    }
-    if (tipe.length > 0 && !tipe.includes(job.type)) return false;
-    if (lokasi && job.location !== lokasi) return false;
-
-    if (keyword) {
-      const text = `${job.title} ${job.company} ${job.category}`.toLowerCase();
-      if (!text.includes(keyword)) return false;
-    }
-
-    return true;
-  });
-
-  if (urut === "judul") {
-    result = [...result].sort((a, b) => a.title.localeCompare(b.title, "id"));
+  if (lokasi) {
+    where.location = lokasi;
   }
 
-  const total = result.length;
+  if (kategori.length > 0) {
+    where.category = {
+      slug: {
+        in: kategori,
+      },
+    };
+  }
+
+  if (tipe.length > 0) {
+    const selectedTypes = tipe
+      .map((type) => JOB_TYPE_VALUES[type])
+      .filter(Boolean);
+
+    if (selectedTypes.length > 0) {
+      where.jobType = {
+        in: selectedTypes,
+      };
+    }
+  }
+
+  const keyword = q.trim();
+
+  if (keyword) {
+    where.OR = [
+      {
+        title: {
+          contains: keyword,
+          mode: "insensitive",
+        },
+      },
+      {
+        company: {
+          is: {
+            name: {
+              contains: keyword,
+              mode: "insensitive",
+            },
+          },
+        },
+      },
+      {
+        category: {
+          is: {
+            name: {
+              contains: keyword,
+              mode: "insensitive",
+            },
+          },
+        },
+      },
+    ];
+  }
+
+  // Filter gaji minimum:
+  // Lowongan harus memiliki gaji maksimum yang mencapai batas minimum.
+  if (gajiMin !== undefined) {
+    where.salaryMax = {
+      gte: gajiMin,
+    };
+  }
+
+  // Filter gaji maksimum:
+  // Lowongan harus memiliki gaji minimum yang tidak melebihi batas maksimum.
+  if (gajiMax !== undefined) {
+    where.salaryMin = {
+      lte: gajiMax,
+    };
+  }
+
+  const orderBy =
+    urut === "judul"
+      ? { title: "asc" }
+      : { createdAt: "desc" };
+
+  const total = await prisma.job.count({ where });
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const start = (currentPage - 1) * PAGE_SIZE;
+  const currentPage = Math.min(Math.max(1, Number(page) || 1), totalPages);
+
+  const jobs = await prisma.job.findMany({
+    where,
+    include: {
+      company: true,
+      category: true,
+    },
+    orderBy,
+    skip: (currentPage - 1) * PAGE_SIZE,
+    take: PAGE_SIZE,
+  });
 
   return {
-    jobs: result.slice(start, start + PAGE_SIZE),
+    jobs: jobs.map(mapJob),
     total,
     totalPages,
     page: currentPage,
@@ -73,38 +249,79 @@ export async function getJobs(filters = {}) {
 }
 
 export async function getJobById(id) {
-  const job = latestJobs.find((item) => item.id === id);
+  const job = await prisma.job.findUnique({
+    where: {
+      id,
+    },
+    include: {
+      company: true,
+      category: true,
+    },
+  });
+
   if (!job) return null;
 
-  return {
-    ...job,
-    ...(jobDetails[job.id] ?? defaultJobDetail),
-    companyId: companyNames.indexOf(job.company) + 1,
-  };
+  return mapJob(job);
 }
 
 export async function getOtherJobsByCompany(companyName, excludeId) {
-  return latestJobs.filter(
-    (job) => job.company === companyName && job.id !== excludeId,
-  );
+  const jobs = await prisma.job.findMany({
+    where: {
+      status: "aktif",
+      company: {
+        is: {
+          name: companyName,
+        },
+      },
+      id: {
+        not: excludeId,
+      },
+    },
+    include: {
+      company: true,
+      category: true,
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+    take: 4,
+  });
+
+  return jobs.map(mapJob);
 }
 
 export async function getCompanyById(id) {
-  const name = companyNames[id - 1];
-  if (!name) return null;
+  const company = await prisma.company.findUnique({
+    where: {
+      id,
+    },
+    include: {
+      jobs: {
+        where: {
+          status: "aktif",
+        },
+        include: {
+          company: true,
+          category: true,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      },
+    },
+  });
 
-  const jobs = latestJobs.filter((job) => job.company === name);
-  const profile = companyProfiles[name] ?? {};
+  if (!company) return null;
 
   return {
-    id,
-    name,
-    industry: profile.industry ?? jobs[0].category,
-    city: profile.city ?? jobs[0].location,
-    website: profile.website ?? "",
+    id: company.id,
+    name: company.name,
+    industry: company.jobs[0]?.category.name ?? "Belum dicantumkan",
+    city: company.location ?? "",
+    website: company.website ?? "",
     description:
-      profile.description ?? `${name} sedang membuka lowongan baru.`,
-    logoColor: jobs[0].logoColor,
-    jobs,
+      company.description ?? "Informasi perusahaan belum tersedia.",
+    logoColor: LOGO_COLOR,
+    jobs: company.jobs.map(mapJob),
   };
 }

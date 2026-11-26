@@ -97,23 +97,25 @@ model Category {
 }
 
 model Job {
-  id          String   @id @default(uuid()) @db.Uuid
-  companyId   String   @map("company_id") @db.Uuid
-  categoryId  String   @map("category_id") @db.Uuid
-  title       String
-  description String
-  location    String
-  jobType     JobType  @map("job_type")
-  salaryMin   Decimal? @map("salary_min") @db.Decimal(12, 2)
-  salaryMax   Decimal? @map("salary_max") @db.Decimal(12, 2)
-  status      JobStatus @default(aktif)
-  deadline    DateTime? @db.Timestamptz(6)
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id               String   @id @default(uuid()) @db.Uuid
+  companyId        String   @map("company_id") @db.Uuid
+  categoryId       String   @map("category_id") @db.Uuid
+  title            String
+  description      String
+  responsibilities String[] @default([])
+  qualifications   String[] @default([])
+  location         String
+  jobType          JobType  @map("job_type")
+  salaryMin        Decimal? @map("salary_min") @db.Decimal(12, 2)
+  salaryMax        Decimal? @map("salary_max") @db.Decimal(12, 2)
+  status           JobStatus @default(aktif)
+  deadline         DateTime? @db.Timestamptz(6)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  company     Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  category    Category      @relation(fields: [categoryId], references: [id])
-  applications Application[]
+  company          Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  category         Category      @relation(fields: [categoryId], references: [id])
+  applications     Application[]
 
   @@index([categoryId, location, createdAt])
   @@index([companyId])

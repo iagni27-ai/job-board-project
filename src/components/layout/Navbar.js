@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -6,38 +7,28 @@ import { navLinks, siteName } from "@/data/site";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const closeMenu = () => setIsOpen(false);
+
+  function closeMenu() {
+    setIsOpen(false);
+  }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#e8e4dc] bg-[#fbfaf7]/90 backdrop-blur-md">
-      <nav
-        aria-label="Navigasi utama"
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6"
-      >
-        {/* Brand */}
+    <header className="relative z-40 w-full border-b border-[#e8e2d8] bg-[#fbfaf7]">
+      <nav className="mx-auto grid min-h-[76px] max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8 lg:px-10">
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-[#1f1b16] transition-opacity hover:opacity-85 focus:outline-none"
           onClick={closeMenu}
+          className="w-fit text-xl font-semibold tracking-tight text-[#25211c]"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#1f1b16] font-mono text-xs font-medium text-[#fbfaf7]">
-            JB
-          </span>
-          <span className="text-[15px] font-semibold tracking-tight text-[#1f1b16]">
-            {siteName}
-          </span>
-          <span className="hidden rounded bg-[#f3efe6] px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-[#7b7266] uppercase sm:inline-block">
-            Arsip ID
-          </span>
+          {siteName}
         </Link>
 
-        {/* Menu desktop */}
-        <ul className="hidden items-center gap-7 md:flex">
+        <ul className="hidden items-center gap-8 md:flex">
           {navLinks.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
-                className="text-[13px] font-medium text-[#5e554a] transition-colors hover:text-[#1f1b16]"
+                className="whitespace-nowrap text-[13px] font-medium text-[#655d52] transition-colors hover:text-[#b65b35]"
               >
                 {link.label}
               </Link>
@@ -45,79 +36,77 @@ export default function Navbar() {
           ))}
         </ul>
 
-        {/* Tombol Akses Akun Desktop */}
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className="hidden items-center justify-self-end md:flex">
           <Link
             href="/login"
-            className="rounded-lg px-3.5 py-1.5 text-[13px] font-medium text-[#5e554a] transition-colors hover:text-[#1f1b16]"
+            className="px-3 py-2 text-sm font-medium text-[#51483e] hover:text-[#b65b35]"
           >
             Masuk
           </Link>
           <Link
             href="/register"
-            className="rounded-lg border border-[#1f1b16] bg-[#1f1b16] px-3.5 py-1.5 text-[13px] font-medium text-[#faf9f5] transition-colors hover:bg-[#38332b] active:scale-[0.98]"
+            className="ml-3 bg-[#25211c] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#51483e]"
           >
             Daftar Akun
           </Link>
         </div>
 
-        {/* Hamburger mobile */}
         <button
           type="button"
-          className="rounded-md p-1.5 text-[#5e554a] hover:bg-[#f3efe6] md:hidden focus:outline-none"
+          onClick={() => setIsOpen((value) => !value)}
+          className="col-start-3 justify-self-end p-2 text-[#25211c] md:hidden"
           aria-label={isOpen ? "Tutup menu" : "Buka menu"}
           aria-expanded={isOpen}
           aria-controls="mobile-menu"
-          onClick={() => setIsOpen((open) => !open)}
         >
           <svg
-            className="h-5 w-5"
-            fill="none"
             viewBox="0 0 24 24"
+            fill="none"
             stroke="currentColor"
-            strokeWidth={1.75}
+            strokeWidth="1.7"
+            className="h-6 w-6"
             aria-hidden="true"
           >
             {isOpen ? (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              <path d="M6 6l12 12M18 6L6 18" />
             ) : (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              <path d="M4 7h16M4 12h16M4 17h16" />
             )}
           </svg>
         </button>
       </nav>
 
-      {/* Menu mobile */}
       {isOpen && (
         <div
           id="mobile-menu"
-          className="border-b border-[#e8e4dc] bg-[#fbfaf7] px-4 pt-2 pb-5 md:hidden"
+          className="border-t border-[#e8e2d8] bg-[#fbfaf7] px-6 py-5 md:hidden"
         >
-          <ul className="space-y-1">
+          <ul className="divide-y divide-[#e8e2d8]">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
                   onClick={closeMenu}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-[#5e554a] hover:bg-[#f3efe6] hover:text-[#1f1b16]"
+                  className="block py-3 text-sm font-medium text-[#51483e]"
                 >
                   {link.label}
                 </Link>
               </li>
             ))}
           </ul>
-          <div className="mt-4 flex gap-2 border-t border-[#e8e4dc] pt-4">
+
+          <div className="mt-5 flex items-center border-t border-[#e8e2d8] pt-5">
             <Link
               href="/login"
               onClick={closeMenu}
-              className="flex-1 rounded-lg border border-[#e8e4dc] bg-white py-2 text-center text-xs font-medium text-[#1f1b16]"
+              className="text-sm font-medium text-[#51483e]"
             >
               Masuk
             </Link>
             <Link
               href="/register"
               onClick={closeMenu}
-              className="flex-1 rounded-lg bg-[#1f1b16] py-2 text-center text-xs font-medium text-[#faf9f5]"
+              className="ml-6 bg-[#25211c] px-5 py-2.5 text-sm font-medium text-white"
             >
               Daftar Akun
             </Link>

@@ -1,35 +1,68 @@
-import { NextResponse } from "next/server";
-import { SESSION_COOKIE, verifySession } from "@/lib/auth/token";
-import { dashboardPathFor } from "@/lib/auth/roles";
 
-// Pengecekan CEPAT dan OPTIMIS sebelum halaman dirender (Next.js 16: proxy.js
-// menggantikan middleware.js). Hanya memverifikasi tanda tangan cookie dan
-// membaca role dari dalamnya. Pengecekan hak akses yang sebenarnya tetap
-// dilakukan di server lewat requireRole() di src/lib/auth/dal.js.
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse } from "next/server";
 
 export async function proxy(request) {
-  const { pathname } = request.nextUrl;
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
-  const session = await verifySession(token);
+  let response = NextResponse.next({
+    request,
+  });
 
-  const redirectTo = (path) => NextResponse.redirect(new URL(path, request.url));
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  // Area dashboard: wajib login, dan hanya boleh masuk ke dashboard role sendiri.
-  if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
-    if (!session) return redirectTo("/login");
-
-    const ownPath = dashboardPathFor(session.role);
-    const inOwnArea = pathname === ownPath || pathname.startsWith(`${ownPath}/`);
-    if (!inOwnArea) return redirectTo(ownPath);
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error("Konfigurasi Supabase belum lengkap.");
   }
 
-  // Pengalihan "sudah login" untuk /login dan /register ada di GuestGuard
-  // (dicek ke server). Jangan dilakukan di sini: cookie yang masih valid tapi
-  // user-nya sudah tidak ada akan membuat redirect loop dengan RoleGuard.
+  const supabase = createServerClient(
+    supabaseUrl,
+    supabaseKey,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => {
+            request.cookies.set(name, value);
+          });
 
-  return NextResponse.next();
+          response = NextResponse.next({
+            request,
+          });
+
+          cookiesToSet.forEach(({ name, value, options }) => {
+            response.cookies.set(name, value, options);
+          });
+        },
+      },
+    }
+  );
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { pathname } = request.nextUrl;
+
+  const isDashboard =
+    pathname === "/dashboard" ||
+    pathname.startsWith("/dashboard/");
+
+  if (isDashboard && !user) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+
+    return NextResponse.redirect(url);
+  }
+
+  return response;
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
 };

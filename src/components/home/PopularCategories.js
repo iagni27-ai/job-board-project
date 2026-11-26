@@ -1,52 +1,70 @@
-import Link from "next/link";
-import { categories } from "@/data/dummyJobs";
-import { CategoryIcon, ArrowRightIcon } from "@/components/ui/Icons";
 
-export default function PopularCategories() {
+import Link from "next/link";
+import { getPopularCategories } from "@/lib/home";
+
+export default async function PopularCategories() {
+  const categories = await getPopularCategories();
+
   return (
-    <section className="border-b border-[#e8e4dc] bg-[#fbfaf7] py-14 sm:py-18">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex items-end justify-between gap-4">
+    <section className="border-b border-[#e8e2d8] bg-white py-14 sm:py-16">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h2 className="text-xl font-semibold tracking-tight text-[#1f1b16] sm:text-2xl">
-              Bidang Spesialisasi
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9a6a4e]">
+              Jelajahi berdasarkan bidang
+            </p>
+
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-[#25211c] sm:text-3xl">
+              Temukan bidang pekerjaan
             </h2>
-            <p className="mt-1.5 text-sm text-[#5e554a]">
-              Telusuri lowongan berdasarkan disiplin ilmu dan jalur karier.
+
+            <p className="mt-2 max-w-lg text-sm leading-6 text-[#766e63]">
+              Pilih bidang yang sesuai dengan minat, pengalaman, dan
+              keahlianmu.
             </p>
           </div>
+
           <Link
             href="/lowongan"
-            className="hidden items-center gap-1.5 text-xs font-medium text-[#5e554a] transition-colors hover:text-[#1f1b16] sm:inline-flex"
+            className="w-fit border-b border-[#b8aa98] pb-1 text-xs font-semibold text-[#51483e] transition-colors hover:border-[#b65b35] hover:text-[#b65b35]"
           >
-            <span>Semua kategori</span>
-            <ArrowRightIcon className="h-3.5 w-3.5" />
+            Jelajahi semua lowongan →
           </Link>
         </div>
 
-        <ul className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {categories.map((category) => (
-            <li key={category.slug}>
-              <Link
-                href={`/lowongan?kategori=${category.slug}`}
-                className="group flex h-full flex-col items-start rounded-xl border border-[#e8e4dc] bg-white p-4 transition-colors duration-150 hover:border-[#1f1b16] hover:bg-[#faf9f6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f1b16]"
+        {categories.length > 0 ? (
+          <ul className="mt-9 grid grid-cols-1 gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.map((category, index) => (
+              <li
+                key={category.slug}
+                className="border-t border-[#e8e2d8]"
               >
-                <div
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#e8e4dc] bg-[#fbfaf7] text-[#5e554a] transition-colors group-hover:border-[#1f1b16] group-hover:text-[#1f1b16]"
-                  aria-hidden="true"
+                <Link
+                  href={`/lowongan?kategori=${encodeURIComponent(category.slug)}`}
+                  className="group flex min-h-[82px] items-center justify-between gap-4"
                 >
-                  <CategoryIcon slug={category.slug} className="h-5 w-5" />
-                </div>
-                <span className="mt-3 text-sm font-medium text-[#1f1b16]">
-                  {category.name}
-                </span>
-                <span className="mt-1 font-mono text-xs text-[#7b7266] tabular-nums">
-                  {category.jobCount} lowongan
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                  <div className="flex items-center gap-4">
+                    <span className="text-xs tabular-nums text-[#b3a899]">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+
+                    <span className="text-sm font-semibold text-[#383128] transition-colors group-hover:text-[#b65b35]">
+                      {category.name}
+                    </span>
+                  </div>
+
+                  <span className="shrink-0 text-xs tabular-nums text-[#8a8175]">
+                    {category.jobCount} lowongan
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-8 border-t border-[#e8e2d8] py-7 text-sm text-[#766e63]">
+            Belum ada kategori pekerjaan dengan lowongan aktif.
+          </p>
+        )}
       </div>
     </section>
   );

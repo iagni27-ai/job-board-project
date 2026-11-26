@@ -1,3 +1,4 @@
+
 import { Suspense } from "react";
 import Link from "next/link";
 import JobSearch from "@/components/jobs/JobSearch";
@@ -16,31 +17,37 @@ import { DEFAULT_FILTERS, buildHref } from "@/lib/jobQuery";
 export const metadata = {
   title: "Lowongan Kerja",
   description:
-    "Cari lowongan kerja berdasarkan kata kunci, kategori, lokasi, dan tipe kerja.",
+    "Cari lowongan kerja berdasarkan posisi, kategori, lokasi, dan tipe pekerjaan.",
 };
 
 const first = (value) => (Array.isArray(value) ? value[0] : value);
 const asList = (value) =>
   value === undefined ? [] : Array.isArray(value) ? value : [value];
 
-// Cangkang halaman ditampilkan langsung; bagian yang membaca URL ada di dalam
-// <Suspense> karena Cache Components aktif di project ini.
 export default function LowonganPage({ searchParams }) {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-          Lowongan Kerja
-        </h1>
-        <p className="mt-2 text-slate-600">
-          Temukan pekerjaan yang cocok dengan keahlian dan lokasimu.
-        </p>
-      </header>
+    <main className="min-h-screen bg-[#fbfaf7]">
+      <div className="mx-auto max-w-[1280px] px-5 py-12 sm:px-8 lg:px-10">
+        <header className="mb-9 border-b border-[#e8e2d8] pb-8">
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#9a6a4e]">
+            Temukan pekerjaan berikutnya
+          </p>
 
-      <Suspense fallback={<ListSkeleton />}>
-        <SearchSection searchParams={searchParams} />
-      </Suspense>
-    </div>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#25211c] sm:text-4xl">
+            Lowongan Kerja
+          </h1>
+
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#766e63] sm:text-base">
+            Jelajahi peluang karier dari berbagai perusahaan dan temukan
+            pekerjaan yang sesuai dengan keahlianmu.
+          </p>
+        </header>
+
+        <Suspense fallback={<ListSkeleton />}>
+          <SearchSection searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </main>
   );
 }
 
@@ -57,6 +64,7 @@ async function SearchSection({ searchParams }) {
   });
 
   const filters = parsed.success ? parsed.data : DEFAULT_FILTERS;
+
   let result = null;
   let errorMessage = "";
 
@@ -70,28 +78,43 @@ async function SearchSection({ searchParams }) {
     }
   }
 
+  const [categories, locations, types] = await Promise.all([
+    getCategories(),
+    getLocations(),
+    getJobTypes(),
+  ]);
+
   return (
     <JobSearch
-      categories={getCategories()}
-      locations={getLocations()}
-      types={getJobTypes()}
+      categories={categories}
+      locations={locations}
+      types={types}
       initial={filters}
     >
       <section aria-live="polite">
         {errorMessage ? (
-          <ErrorState message={errorMessage} retryHref={buildHref(filters)} />
+          <ErrorState
+            message={errorMessage}
+            retryHref={buildHref(filters)}
+          />
         ) : result.total === 0 ? (
           <EmptyState />
         ) : (
           <>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-slate-600">
-                {result.total} lowongan ditemukan
-              </p>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-4 border-b border-[#e8e2d8] pb-4">
+              <div>
+                <p className="text-sm font-semibold text-[#25211c]">
+                  {result.total} lowongan ditemukan
+                </p>
+                <p className="mt-1 text-xs text-[#8a8175]">
+                  Menampilkan halaman {result.page} dari {result.totalPages}
+                </p>
+              </div>
+
               <SortSelect filters={filters} />
             </div>
 
-            <ul className="space-y-4">
+            <ul className="divide-y divide-[#e8e2d8]">
               {result.jobs.map((job) => (
                 <li key={job.id}>
                   <JobListCard job={job} />
@@ -113,16 +136,17 @@ async function SearchSection({ searchParams }) {
 
 function EmptyState() {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center">
-      <h2 className="text-base font-semibold text-slate-900">
-        Tidak ada lowongan yang cocok
+    <div className="border-y border-[#e8e2d8] py-16 text-center">
+      <h2 className="text-lg font-semibold text-[#25211c]">
+        Belum menemukan pekerjaan yang sesuai
       </h2>
-      <p className="mt-2 text-sm text-slate-600">
-        Coba kata kunci lain atau kurangi filter yang dipilih.
+      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#766e63]">
+        Coba kata kunci lain atau kurangi filter pencarian untuk melihat
+        lebih banyak peluang kerja.
       </p>
       <Link
         href="/lowongan"
-        className="mt-4 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+        className="mt-5 inline-block border border-[#25211c] px-5 py-2.5 text-sm font-medium text-[#25211c] transition-colors hover:bg-[#25211c] hover:text-white"
       >
         Lihat semua lowongan
       </Link>
@@ -132,17 +156,14 @@ function EmptyState() {
 
 function ErrorState({ message, retryHref }) {
   return (
-    <div
-      role="alert"
-      className="rounded-xl border border-red-200 bg-red-50 p-6 text-center"
-    >
-      <h2 className="text-base font-semibold text-red-800">
+    <div role="alert" className="border-y border-red-200 py-10 text-center">
+      <h2 className="font-semibold text-[#25211c]">
         Lowongan tidak bisa ditampilkan
       </h2>
-      <p className="mt-2 text-sm text-red-700">{message}</p>
+      <p className="mt-2 text-sm text-[#766e63]">{message}</p>
       <Link
         href={retryHref}
-        className="mt-4 inline-block rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+        className="mt-4 inline-block text-sm font-medium text-[#9a5638] underline underline-offset-4"
       >
         Coba lagi
       </Link>
@@ -153,14 +174,14 @@ function ErrorState({ message, retryHref }) {
 function ListSkeleton() {
   return (
     <div aria-busy="true" aria-label="Memuat lowongan">
-      <div className="h-10 animate-pulse rounded-lg bg-slate-100" />
-      <div className="mt-6 grid gap-6 lg:grid-cols-[16rem_1fr]">
-        <div className="hidden h-72 animate-pulse rounded-xl bg-slate-100 lg:block" />
-        <div className="space-y-4">
+      <div className="h-14 animate-pulse bg-[#eee9e0]" />
+      <div className="mt-8 grid gap-8 lg:grid-cols-[220px_1fr]">
+        <div className="hidden h-72 animate-pulse bg-[#eee9e0] lg:block" />
+        <div className="space-y-6">
           {[1, 2, 3].map((item) => (
             <div
               key={item}
-              className="h-32 animate-pulse rounded-xl bg-slate-100"
+              className="h-28 animate-pulse border-b border-[#e8e2d8] bg-[#f3efe6]"
             />
           ))}
         </div>

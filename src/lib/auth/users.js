@@ -1,65 +1,53 @@
+
 import "server-only";
-import bcrypt from "bcryptjs";
-import { ROLES } from "@/lib/auth/roles";
+import { prisma } from "@/lib/prisma";
 
-// =====================================================================
-// USER STORE SEMENTARA (Minggu 1)
-//
-// Disimpan di memori supaya alur auth bisa dites sebelum PostgreSQL siap.
-// Data hilang saat server restart. Di Minggu 2-3, ISI fungsi-fungsi di
-// bawah diganti dengan query ke tabel `users` (Zahra). Nama fungsi dan
-// bentuk objek user dipertahankan, jadi file lain tidak perlu diubah.
-//
-// Bentuk user: { id, name, email, passwordHash, role, isActive }
-// =====================================================================
+function mapUser(user) {
+  if (!user) return null;
 
-const store = globalThis.__jobBoardUsers ?? {
-  byId: new Map(),
-  byEmail: new Map(),
-  nextId: 1,
-};
-globalThis.__jobBoardUsers = store; // bertahan saat hot reload di dev
-
-function insert({ name, email, passwordHash, role }) {
-  const user = {
-    id: String(store.nextId++),
-    name,
-    email,
-    passwordHash,
-    role,
+  return {
+    id: user.id,
+    name: user.fullName || "Pengguna",
+    email: user.email,
+    role: user.role,
     isActive: true,
   };
-  store.byId.set(user.id, user);
-  store.byEmail.set(user.email, user);
-  return user;
-}
-
-// Akun admin untuk pengembangan, hanya dibuat jika ADMIN_EMAIL dan
-// ADMIN_PASSWORD diisi di .env.local dan bukan di production.
-if (
-  process.env.NODE_ENV !== "production" &&
-  process.env.ADMIN_EMAIL &&
-  process.env.ADMIN_PASSWORD &&
-  !store.byEmail.has(process.env.ADMIN_EMAIL.toLowerCase())
-) {
-  insert({
-    name: "Admin",
-    email: process.env.ADMIN_EMAIL.toLowerCase(),
-    passwordHash: bcrypt.hashSync(process.env.ADMIN_PASSWORD, 12),
-    role: ROLES.ADMIN,
-  });
 }
 
 export async function findUserByEmail(email) {
-  return store.byEmail.get(email) ?? null;
+  const user = await prisma.user.findUnique({
+    where: {
+      email: email.toLowerCase().trim(),
+    },
+  });
+
+  return mapUser(user);
 }
 
 export async function findUserById(id) {
-  return store.byId.get(String(id)) ?? null;
+  if (!id) return null;
+
+  const user = await prisma.user.findUnique({
+    where: { id },
+  });
+
+  return mapUser(user);
 }
 
-// Mengembalikan null jika email sudah dipakai (meniru constraint UNIQUE di database).
-export async function createUser({ name, email, passwordHash, role }) {
-  if (store.byEmail.has(email)) return null;
-  return insert({ name, email, passwordHash, role });
+export async function createUser({ id, name, email, role }) {
+  try {
+    const user = await prisma.user.create({
+      data: {
+        id,
+        email: email.toLowerCase().trim(),
+        fullName: name,
+        role,
+      },
+    });
+
+    return mapUser(user);
+  } catch (error) {
+    if (error.code === "P2002") return null;
+    throw error;
+  }
 }

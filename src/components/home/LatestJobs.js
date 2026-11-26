@@ -1,35 +1,44 @@
+
 import Link from "next/link";
 import JobCard from "@/components/home/JobCard";
-import { latestJobs } from "@/data/dummyJobs";
-import { ArrowRightIcon } from "@/components/ui/Icons";
+import { getJobs } from "@/lib/jobs";
 
-export default function LatestJobs() {
+export default async function LatestJobs() {
+  const result = await getJobs({
+    page: 1,
+    urut: "terbaru",
+  });
+
+  const latestJobs = result.jobs;
+
   return (
-    <section className="bg-[#fbfaf7] py-14 sm:py-18">
+    <section className="bg-[#fbfaf7] py-14 sm:py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <div className="font-mono text-xs font-medium tracking-wider text-[#7b7266] uppercase">
-              Pembaruan Berkala
-            </div>
-            <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#1f1b16] sm:text-2xl">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#8a8175]">
+              Peluang Karier
+            </p>
+
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#25211c]">
               Lowongan Terkini
             </h2>
-            <p className="mt-1.5 text-sm text-[#5e554a]">
-              Posisi terverifikasi yang dibuka dalam 7 hari terakhir dengan transparansi gaji.
+
+            <p className="mt-2 text-sm text-[#766e63]">
+              Temukan pekerjaan yang sesuai dengan keahlianmu.
             </p>
           </div>
+
           <Link
             href="/lowongan"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5e554a] transition-colors hover:text-[#1f1b16]"
+            className="w-fit border-b border-[#8a8175] pb-1 text-xs font-medium text-[#51483e] transition-colors hover:border-[#b65b35] hover:text-[#b65b35]"
           >
-            <span>Buka arsip lengkap</span>
-            <ArrowRightIcon className="h-3.5 w-3.5" />
+            Lihat semua lowongan
           </Link>
         </div>
 
         {latestJobs.length > 0 ? (
-          <ul className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-8 divide-y divide-[#e8e2d8] border-y border-[#e8e2d8]">
             {latestJobs.map((job) => (
               <li key={job.id}>
                 <JobCard job={job} />
@@ -37,18 +46,22 @@ export default function LatestJobs() {
             ))}
           </ul>
         ) : (
-          <div className="mt-7 rounded-[14px] border border-dashed border-[#e8e4dc] bg-white p-10 text-center text-sm text-[#7b7266]">
-            Belum ada lowongan terdaftar pada periode ini.
+          <div className="mt-8 border-y border-[#e8e2d8] py-12 text-center">
+            <p className="text-sm font-medium text-[#51483e]">
+              Belum ada lowongan aktif.
+            </p>
+            <p className="mt-1 text-sm text-[#8a8175]">
+              Silakan periksa kembali nanti.
+            </p>
           </div>
         )}
 
-        <div className="mt-10 text-center">
+        <div className="mt-8">
           <Link
             href="/lowongan"
-            className="inline-flex items-center gap-2 rounded-lg border border-[#1f1b16] bg-[#1f1b16] px-5 py-2.5 text-xs font-medium text-[#faf9f5] transition-colors hover:bg-[#38332b] active:scale-[0.98]"
+            className="inline-flex items-center justify-center border border-[#25211c] px-5 py-3 text-xs font-medium text-[#25211c] transition-colors hover:bg-[#25211c] hover:text-white"
           >
-            <span>Telusuri Semua Lowongan Kerja</span>
-            <ArrowRightIcon className="h-3.5 w-3.5" />
+            Jelajahi seluruh lowongan
           </Link>
         </div>
       </div>

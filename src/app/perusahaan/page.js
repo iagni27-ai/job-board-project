@@ -1,67 +1,111 @@
+
 import Link from "next/link";
-import { latestJobs } from "@/data/dummyJobs";
+import { getCompanies } from "@/lib/companies";
 
-export const metadata = { title: "Perusahaan" };
+export const metadata = {
+  title: "Perusahaan",
+  description: "Temukan perusahaan yang membuka peluang karier.",
+};
 
-function getCompanies() {
-  const map = new Map();
-  for (const job of latestJobs) {
-    const key = job.companyId ?? job.company;
-    if (!map.has(key)) {
-      map.set(key, {
-        id: job.companyId ?? map.size + 1,
-        name: job.company,
-        logoColor: job.logoColor,
-        location: job.location,
-        jobCount: 0,
-      });
-    }
-    map.get(key).jobCount += 1;
+export default async function PerusahaanPage() {
+  let companies = [];
+  let hasError = false;
+
+  try {
+    companies = await getCompanies();
+  } catch {
+    hasError = true;
   }
-  return [...map.values()];
-}
-
-export default function PerusahaanPage() {
-  const companies = getCompanies();
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-semibold text-slate-900">
-        Perusahaan
-      </h1>
+    <main className="min-h-screen bg-[#fbfaf7]">
+      <div className="mx-auto max-w-[1280px] px-5 py-12 sm:px-8 lg:px-10">
+        <header className="mb-10 border-b border-[#e8e2d8] pb-8">
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#9a6a4e]">
+            Kenali tempat kerjamu berikutnya
+          </p>
 
-      {companies.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <p className="font-medium text-slate-900">Belum ada perusahaan</p>
-        </div>
-      ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {companies.map((company) => (
-            <li key={company.id}>
-              <Link
-                href={`/perusahaan/${company.id}`}
-                className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-              >
-                <div
-                  aria-hidden="true"
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-lg font-semibold ${company.logoColor}`}
-                >
-                  {company.name.charAt(0)}
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-slate-900">
-                    {company.name}
-                  </p>
-                  <p className="text-sm text-slate-600">{company.location}</p>
-                  <p className="text-xs text-slate-500">
-                    {company.jobCount} lowongan aktif
-                  </p>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#25211c] sm:text-4xl">
+            Perusahaan
+          </h1>
+
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#766e63] sm:text-base">
+            Kenali perusahaan, bidang industri, dan peluang pekerjaan
+            yang sedang mereka buka.
+          </p>
+        </header>
+
+        {hasError ? (
+          <p className="border-y border-[#e8e2d8] py-10 text-sm text-[#766e63]">
+            Data perusahaan gagal dimuat. Silakan coba lagi.
+          </p>
+        ) : companies.length === 0 ? (
+          <div className="border-y border-[#e8e2d8] py-16 text-center">
+            <h2 className="text-lg font-semibold text-[#25211c]">
+              Belum ada perusahaan
+            </h2>
+            <p className="mt-2 text-sm text-[#766e63]">
+              Perusahaan akan muncul di sini setelah memiliki lowongan aktif.
+            </p>
+            <Link
+              href="/lowongan"
+              className="mt-5 inline-block text-sm font-medium text-[#9a5638] underline underline-offset-4"
+            >
+              Jelajahi lowongan kerja
+            </Link>
+          </div>
+        ) : (
+          <>
+            <div className="mb-5 flex items-center justify-between">
+              <p className="text-sm text-[#766e63]">
+                {companies.length} perusahaan dengan lowongan aktif
+              </p>
+            </div>
+
+            <ul className="divide-y divide-[#e8e2d8] border-y border-[#e8e2d8]">
+              {companies.map((company) => (
+                <li key={company.id}>
+                  <article className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <h2 className="text-lg font-semibold text-[#25211c]">
+                        <Link
+                          href={`/perusahaan/${company.id}`}
+                          className="transition-colors hover:text-[#b65b35]"
+                        >
+                          {company.name}
+                        </Link>
+                      </h2>
+
+                      <p className="mt-1 text-sm text-[#766e63]">
+                        {company.location}
+                      </p>
+
+                      {company.categories.length > 0 && (
+                        <p className="mt-2 text-xs text-[#8a8175]">
+                          {company.categories.join(" · ")}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex shrink-0 items-center justify-between gap-5 sm:justify-end">
+                      <span className="text-sm text-[#655d52]">
+                        {company.jobCount} lowongan aktif
+                      </span>
+
+                      <Link
+                        href={`/perusahaan/${company.id}`}
+                        className="text-sm font-medium text-[#9a5638] underline decoration-[#c9bfb1] underline-offset-4 hover:text-[#25211c]"
+                      >
+                        Lihat profil
+                      </Link>
+                    </div>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
     </main>
   );
 }

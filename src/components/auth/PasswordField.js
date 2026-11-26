@@ -1,10 +1,9 @@
+
 "use client";
 
 import { useState } from "react";
 import FormField from "@/components/auth/FormField";
 
-// Field password dengan tombol "Lihat/Sembunyikan". Tombol bisa dijangkau
-// keyboard dan memberi tahu screen reader lewat aria-pressed.
 export default function PasswordField(props) {
   const [visible, setVisible] = useState(false);
 
@@ -18,7 +17,7 @@ export default function PasswordField(props) {
           onClick={() => setVisible((value) => !value)}
           aria-pressed={visible}
           aria-controls={props.id}
-          className="rounded-md px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          className="px-2 py-1 text-xs font-semibold text-[#8a8175] transition-colors hover:text-[#a65f40] focus-visible:outline-2 focus-visible:outline-[#a65f40]"
         >
           {visible ? "Sembunyikan" : "Lihat"}
         </button>

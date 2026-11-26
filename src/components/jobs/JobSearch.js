@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
@@ -5,30 +6,37 @@ import { useRouter } from "next/navigation";
 import { jobSearchSchema } from "@/lib/validation/jobSearch";
 import { buildHref } from "@/lib/jobQuery";
 
-const fieldClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-2 focus:outline-offset-0 focus:outline-indigo-200";
-const checkboxClass =
-  "h-4 w-4 rounded border-slate-300 text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600";
-const secondaryButtonClass =
-  "rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-70";
+const SALARY_OPTIONS = [
+  { value: "0", label: "Semua nominal" },
+  { value: "2000000", label: "Rp2.000.000" },
+  { value: "3000000", label: "Rp3.000.000" },
+  { value: "5000000", label: "Rp5.000.000" },
+  { value: "7000000", label: "Rp7.000.000" },
+  { value: "10000000", label: "Rp10.000.000" },
+  { value: "15000000", label: "Rp15.000.000" },
+  { value: "20000000", label: "Rp20.000.000" },
+];
 
 function CheckboxGroup({ legend, name, options, selected, onToggle }) {
   return (
     <fieldset>
-      <legend className="text-sm font-semibold text-slate-900">{legend}</legend>
-      <div className="mt-2 space-y-2">
+      <legend className="text-xs font-semibold uppercase tracking-[0.12em] text-[#51483e]">
+        {legend}
+      </legend>
+
+      <div className="mt-4 space-y-3">
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex items-center gap-2 text-sm text-slate-700"
+            className="flex cursor-pointer items-start gap-3 text-sm text-[#655d52]"
           >
             <input
               type="checkbox"
               checked={selected.includes(option.value)}
               onChange={() => onToggle(name, option.value)}
-              className={checkboxClass}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#9a6a4e]"
             />
-            {option.label}
+            <span>{option.label}</span>
           </label>
         ))}
       </div>
@@ -36,7 +44,29 @@ function CheckboxGroup({ legend, name, options, selected, onToggle }) {
   );
 }
 
-// Menampilkan bar pencarian, panel filter, dan hasil ({children}) dalam satu tata letak.
+function SalarySelect({ label, name, value, onChange }) {
+  return (
+    <label className="block">
+      <span className="text-xs font-medium text-[#655d52]">{label}</span>
+      <select
+        name={name}
+        value={value ?? ""}
+        onChange={onChange}
+        className="mt-2 w-full border border-[#dcd5ca] bg-white px-3 py-2.5 text-sm text-[#25211c] outline-none focus:border-[#9a6a4e]"
+      >
+        <option value="">Tidak dibatasi</option>
+        {SALARY_OPTIONS.filter((option) => option.value !== "0").map(
+          (option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ),
+        )}
+      </select>
+    </label>
+  );
+}
+
 export default function JobSearch({
   categories,
   locations,
@@ -50,20 +80,21 @@ export default function JobSearch({
   const [error, setError] = useState("");
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  // Samakan isian dengan URL saat berubah dari luar (misalnya tombol Back).
   const initialKey = JSON.stringify(initial);
   const [syncedKey, setSyncedKey] = useState(initialKey);
+
   if (syncedKey !== initialKey) {
     setSyncedKey(initialKey);
     setValues(initial);
   }
 
-  // Tombol Esc menutup panel filter di HP.
   useEffect(() => {
-    if (!sheetOpen) return undefined;
+    if (!sheetOpen) return;
+
     function handleKey(event) {
       if (event.key === "Escape") setSheetOpen(false);
     }
+
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, [sheetOpen]);
@@ -81,9 +112,8 @@ export default function JobSearch({
     }
 
     setError("");
-    startTransition(() => {
-      router.push(buildHref(result.data));
-    });
+    startTransition(() => router.push(buildHref(result.data)));
+    setSheetOpen(false);
   }
 
   function handleText(event) {
@@ -97,26 +127,121 @@ export default function JobSearch({
   }
 
   function handleToggle(name, value) {
-    const current = values[name];
-    const list = current.includes(value)
+    const current = values[name] ?? [];
+    const nextList = current.includes(value)
       ? current.filter((item) => item !== value)
       : [...current, value];
-    const next = { ...values, [name]: list };
 
+    const next = { ...values, [name]: nextList };
     setValues(next);
     apply(next);
   }
 
-  function handleReset() {
-    setValues({ ...values, q: "", lokasi: "", kategori: [], tipe: [] });
+  function handleSalaryChange(event) {
+    const { name, value } = event.target;
+    const next = {
+      ...values,
+      [name]: value === "" ? undefined : Number(value),
+    };
+
+    setValues(next);
     setError("");
-    setSheetOpen(false);
-    startTransition(() => {
-      router.push("/lowongan");
-    });
   }
 
-  const activeCount = values.kategori.length + values.tipe.length;
+  function handleReset() {
+    const next = {
+      ...values,
+      q: "",
+      lokasi: "",
+      kategori: [],
+      tipe: [],
+      gajiMin: undefined,
+      gajiMax: undefined,
+      page: 1,
+    };
+
+    setValues(next);
+    setError("");
+    setSheetOpen(false);
+    startTransition(() => router.push("/lowongan"));
+  }
+
+  const activeCount =
+    values.kategori.length +
+    values.tipe.length +
+    (values.gajiMin !== undefined ? 1 : 0) +
+    (values.gajiMax !== undefined ? 1 : 0) +
+    (values.lokasi ? 1 : 0);
+
+  const filters = (
+    <div className="space-y-7">
+      <CheckboxGroup
+        legend="Kategori pekerjaan"
+        name="kategori"
+        options={categories.map((item) => ({
+          value: item.slug,
+          label: item.name,
+        }))}
+        selected={values.kategori}
+        onToggle={handleToggle}
+      />
+
+      <div className="border-t border-[#e8e2d8]" />
+
+      <CheckboxGroup
+        legend="Tipe pekerjaan"
+        name="tipe"
+        options={types.map((item) => ({
+          value: item,
+          label: item,
+        }))}
+        selected={values.tipe}
+        onToggle={handleToggle}
+      />
+
+      <div className="border-t border-[#e8e2d8]" />
+
+      <fieldset>
+        <legend className="text-xs font-semibold uppercase tracking-[0.12em] text-[#51483e]">
+          Rentang gaji per bulan
+        </legend>
+
+        <div className="mt-4 space-y-4">
+          <SalarySelect
+            label="Gaji minimum"
+            name="gajiMin"
+            value={values.gajiMin}
+            onChange={handleSalaryChange}
+          />
+
+          <SalarySelect
+            label="Gaji maksimum"
+            name="gajiMax"
+            value={values.gajiMax}
+            onChange={handleSalaryChange}
+          />
+        </div>
+      </fieldset>
+
+      <button
+        type="button"
+        onClick={() => apply(values)}
+        disabled={isPending}
+        className="w-full bg-[#25211c] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#51483e] disabled:opacity-60"
+      >
+        Terapkan filter
+      </button>
+
+      <button
+        type="button"
+        onClick={handleReset}
+        disabled={isPending}
+        className="border-b border-[#b65b35] pb-1 text-xs font-medium text-[#9a5638] hover:text-[#25211c]"
+      >
+        Hapus semua filter
+      </button>
+    </div>
+  );
 
   return (
     <div>
@@ -125,11 +250,11 @@ export default function JobSearch({
         noValidate
         role="search"
         aria-label="Cari lowongan"
-        className="grid gap-3 sm:grid-cols-[1fr_12rem_auto]"
+        className="grid gap-2 border border-[#dcd5ca] bg-white p-2 sm:grid-cols-[1fr_15rem_auto]"
       >
         <div>
           <label htmlFor="q" className="sr-only">
-            Kata kunci
+            Posisi, perusahaan, atau keahlian
           </label>
           <input
             id="q"
@@ -137,14 +262,12 @@ export default function JobSearch({
             type="search"
             value={values.q}
             onChange={handleText}
-            placeholder="Posisi, perusahaan, atau bidang"
-            aria-invalid={error ? "true" : "false"}
-            aria-describedby={error ? "search-error" : undefined}
-            className={fieldClass}
+            placeholder="Posisi, perusahaan, atau keahlian"
+            className="h-11 w-full border-0 bg-transparent px-3 text-sm text-[#25211c] outline-none placeholder:text-[#958c80]"
           />
         </div>
 
-        <div>
+        <div className="border-t border-[#e8e2d8] sm:border-t-0 sm:border-l">
           <label htmlFor="lokasi" className="sr-only">
             Lokasi
           </label>
@@ -153,7 +276,7 @@ export default function JobSearch({
             name="lokasi"
             value={values.lokasi}
             onChange={handleText}
-            className={fieldClass}
+            className="h-11 w-full border-0 bg-transparent px-3 text-sm text-[#51483e] outline-none"
           >
             <option value="">Semua lokasi</option>
             {locations.map((location) => (
@@ -167,89 +290,79 @@ export default function JobSearch({
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-wait disabled:opacity-70"
+          className="h-11 bg-[#25211c] px-6 text-sm font-medium text-white transition-colors hover:bg-[#51483e] disabled:opacity-60"
         >
           {isPending ? "Mencari..." : "Cari lowongan"}
         </button>
       </form>
 
       {error && (
-        <p id="search-error" role="alert" className="mt-2 text-sm text-red-700">
+        <p role="alert" className="mt-2 text-sm text-red-700">
           {error}
         </p>
       )}
 
-      <div className="mt-4 lg:hidden">
+      <div className="mt-5 flex items-center justify-between border-b border-[#e8e2d8] pb-3 lg:hidden">
+        <span className="text-sm text-[#766e63]">
+          {activeCount ? `${activeCount} filter aktif` : "Saring lowongan"}
+        </span>
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
+          className="text-sm font-medium text-[#9a5638] underline underline-offset-4"
           aria-expanded={sheetOpen}
-          aria-controls="filter-panel"
-          className={secondaryButtonClass}
         >
-          {activeCount > 0 ? `Filter (${activeCount})` : "Filter"}
+          Filter
         </button>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[16rem_1fr]">
-        {sheetOpen && (
-          <div
-            aria-hidden="true"
+      {sheetOpen && (
+        <div className="fixed inset-0 z-50 bg-black/40 lg:hidden">
+          <button
+            type="button"
+            aria-label="Tutup filter"
             onClick={() => setSheetOpen(false)}
-            className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
+            className="absolute inset-0 h-full w-full"
           />
-        )}
-
-        <aside
-          id="filter-panel"
-          aria-label="Filter lowongan"
-          className={`${
-            sheetOpen
-              ? "fixed inset-x-0 bottom-0 z-40 max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl"
-              : "hidden"
-          } space-y-6 lg:static lg:block lg:max-h-none lg:rounded-xl lg:border lg:border-slate-200 lg:bg-white lg:p-5 lg:shadow-none`}
-        >
-          <CheckboxGroup
-            legend="Kategori"
-            name="kategori"
-            options={categories.map((item) => ({
-              value: item.slug,
-              label: item.name,
-            }))}
-            selected={values.kategori}
-            onToggle={handleToggle}
-          />
-
-          <CheckboxGroup
-            legend="Tipe kerja"
-            name="tipe"
-            options={types.map((item) => ({ value: item, label: item }))}
-            selected={values.tipe}
-            onToggle={handleToggle}
-          />
-
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={handleReset}
-              disabled={isPending}
-              className={secondaryButtonClass}
-            >
-              Reset filter
-            </button>
-            <button
-              type="button"
-              onClick={() => setSheetOpen(false)}
-              className={`${secondaryButtonClass} lg:hidden`}
-            >
-              Tutup
-            </button>
+          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto bg-[#fbfaf7] p-6">
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-[#25211c]">
+                Filter lowongan
+              </h2>
+              <button
+                type="button"
+                onClick={() => setSheetOpen(false)}
+                className="text-sm text-[#766e63]"
+              >
+                Tutup
+              </button>
+            </div>
+            {filters}
           </div>
+        </div>
+      )}
+
+      <div className="mt-8 grid gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <aside
+          aria-label="Filter lowongan"
+          className="hidden border-r border-[#e8e2d8] pr-7 lg:block"
+        >
+          <div className="mb-6 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-[#25211c]">
+              Filter
+            </h2>
+            <span className="text-xs text-[#8a8175]">
+              {activeCount || ""}
+            </span>
+          </div>
+          {filters}
         </aside>
 
         <div
           aria-busy={isPending}
-          className={`min-w-0 transition-opacity ${isPending ? "opacity-60" : ""}`}
+          className={`min-w-0 transition-opacity ${
+            isPending ? "opacity-60" : ""
+          }`}
         >
           {children}
         </div>
