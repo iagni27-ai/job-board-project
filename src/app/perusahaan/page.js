@@ -1,4 +1,4 @@
-
+import { Suspense } from "react";
 import Link from "next/link";
 import { getCompanies } from "@/lib/companies";
 
@@ -7,7 +7,21 @@ export const metadata = {
   description: "Temukan perusahaan yang membuka peluang karier.",
 };
 
-export default async function PerusahaanPage() {
+export default function PerusahaanPage() {
+  return (
+    <Suspense
+      fallback={
+        <p className="py-16 text-center text-sm text-[#766e63]">
+          Memuat perusahaan...
+        </p>
+      }
+    >
+      <CompanyList />
+    </Suspense>
+  );
+}
+
+async function CompanyList() {
   let companies = [];
   let hasError = false;
 
