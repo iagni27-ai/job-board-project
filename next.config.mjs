@@ -3,6 +3,10 @@ const nextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Sertakan Prisma Client hasil generate (termasuk query engine) ke bundle serverless Vercel.
+  outputFileTracingIncludes: {
+    "/**": ["./src/generated/prisma/**/*"],
+  },
   // Service worker tidak boleh di-cache lama agar pembaruan sw.js langsung dipakai browser.
   async headers() {
     return [
