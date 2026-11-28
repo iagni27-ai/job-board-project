@@ -1,8 +1,9 @@
 import LogoutButton from "@/components/auth/LogoutButton";
 import { getCurrentUser } from "@/lib/auth/dal";
 
-// Kerangka dashboard sementara. Isi sebenarnya dikerjakan di Minggu 3.
-export default async function DashboardHome({ title, description }) {
+// Kerangka halaman dashboard: header + tombol keluar. Isi halaman lewat `children`.
+// Jika tidak ada children, tampil `description` sebagai placeholder.
+export default async function DashboardHome({ title, description, children }) {
   const user = await getCurrentUser();
 
   return (
@@ -16,9 +17,11 @@ export default async function DashboardHome({ title, description }) {
         </div>
         <LogoutButton />
       </div>
-      <p className="mt-8 rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
-        {description}
-      </p>
+      {children ?? (
+        <p className="mt-8 rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
+          {description}
+        </p>
+      )}
     </section>
   );
 }

@@ -9,11 +9,11 @@ export const metadata = { title: "PoC Web Push" };
 export default function PushPocPage() {
   return (
     <section className="mx-auto w-full max-w-xl px-4 py-16 sm:px-6">
-      <h1 className="text-2xl font-bold text-slate-900">PoC Web Push</h1>
-      <p className="mt-1 mb-6 text-slate-600">
+      <h1 className="text-2xl font-bold text-[#25211c]">PoC Web Push</h1>
+      <p className="mt-1 mb-6 text-[#655d52]">
         Halaman uji untuk memastikan notifikasi benar-benar sampai ke browser.
       </p>
-      <Suspense fallback={<p className="text-sm text-slate-500">Memuat...</p>}>
+      <Suspense fallback={<p className="text-sm text-[#766e63]">Memuat...</p>}>
         <PocContent />
       </Suspense>
     </section>
@@ -26,7 +26,7 @@ async function PocContent() {
 
   return (
     <>
-      <p className="mb-4 text-sm text-slate-600">
+      <p className="mb-4 text-sm text-[#655d52]">
         Masuk sebagai {user.name} ({user.role}). Subscription disimpan atas akun ini.
       </p>
       <PushPoc />

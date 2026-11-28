@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ApplyButton from "@/components/jobs/ApplyButton";
 import JobListCard from "@/components/jobs/JobListCard";
+import { getCurrentUser } from "@/lib/auth/dal";
 import { getJobById, getOtherJobsByCompany } from "@/lib/jobs";
 import { idParamSchema } from "@/lib/validation/jobSearch";
 
@@ -14,7 +16,7 @@ export default function DetailLowonganPage({ params }) {
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
       <Link
         href="/lowongan"
-        className="rounded text-sm text-indigo-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+        className="text-sm text-[#b65b35] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6a4e]"
       >
         Kembali ke lowongan
       </Link>
@@ -36,6 +38,7 @@ async function JobDetail({ params }) {
   if (!job) notFound();
 
   const others = await getOtherJobsByCompany(job.company, job.id);
+  const user = await getCurrentUser();
 
   const summary = [
     ["Gaji", job.salary],
@@ -51,31 +54,31 @@ async function JobDetail({ params }) {
           <header className="flex items-start gap-4">
             <div
               aria-hidden="true"
-              className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-xl font-semibold ${job.logoColor}`}
+              className={`flex h-14 w-14 shrink-0 items-center justify-center text-xl font-semibold ${job.logoColor}`}
             >
               {job.company.charAt(0)}
             </div>
             <div className="min-w-0">
-              <h1 className="text-2xl font-bold text-slate-900">{job.title}</h1>
+              <h1 className="text-2xl font-bold text-[#25211c]">{job.title}</h1>
               <p className="mt-1">
                 <Link
                   href={`/perusahaan/${job.companyId}`}
-                  className="rounded font-medium text-indigo-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                  className="font-medium text-[#b65b35] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6a4e]"
                 >
                   {job.company}
                 </Link>
               </p>
-              <ul className="mt-3 flex flex-wrap gap-2 text-xs text-slate-700">
-                <li className="rounded-full bg-slate-100 px-2.5 py-1">
+              <ul className="mt-3 flex flex-wrap gap-2 text-xs text-[#51483e]">
+                <li className="bg-[#f2eee6] px-2.5 py-1">
                   {job.location}
                 </li>
-                <li className="rounded-full bg-slate-100 px-2.5 py-1">
+                <li className="bg-[#f2eee6] px-2.5 py-1">
                   {job.type}
                 </li>
-                <li className="rounded-full bg-slate-100 px-2.5 py-1">
+                <li className="bg-[#f2eee6] px-2.5 py-1">
                   {job.category}
                 </li>
-                <li className="rounded-full bg-slate-100 px-2.5 py-1">
+                <li className="bg-[#f2eee6] px-2.5 py-1">
                   {job.postedAt}
                 </li>
               </ul>
@@ -83,19 +86,19 @@ async function JobDetail({ params }) {
           </header>
 
           <section className="mt-8">
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-[#25211c]">
               Deskripsi pekerjaan
             </h2>
-            <p className="mt-2 max-w-prose leading-relaxed text-slate-700">
+            <p className="mt-2 max-w-prose leading-relaxed text-[#51483e]">
               {job.description}
             </p>
           </section>
 
           <section className="mt-8">
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-[#25211c]">
               Tanggung jawab
             </h2>
-            <ul className="mt-2 max-w-prose list-disc space-y-1 pl-5 text-slate-700">
+            <ul className="mt-2 max-w-prose list-disc space-y-1 pl-5 text-[#51483e]">
               {job.responsibilities.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -103,8 +106,8 @@ async function JobDetail({ params }) {
           </section>
 
           <section className="mt-8">
-            <h2 className="text-lg font-semibold text-slate-900">Kualifikasi</h2>
-            <ul className="mt-2 max-w-prose list-disc space-y-1 pl-5 text-slate-700">
+            <h2 className="text-lg font-semibold text-[#25211c]">Kualifikasi</h2>
+            <ul className="mt-2 max-w-prose list-disc space-y-1 pl-5 text-[#51483e]">
               {job.qualifications.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -114,35 +117,25 @@ async function JobDetail({ params }) {
 
         <aside
           aria-label="Ringkasan lowongan"
-          className="h-fit rounded-xl border border-slate-200 bg-white p-5 lg:sticky lg:top-6"
+          className="h-fit border border-[#e8e2d8] bg-white p-5 lg:sticky lg:top-6"
         >
-          <h2 className="text-base font-semibold text-slate-900">Ringkasan</h2>
+          <h2 className="text-base font-semibold text-[#25211c]">Ringkasan</h2>
           <dl className="mt-4 space-y-3 text-sm">
             {summary.map(([label, value]) => (
               <div key={label}>
-                <dt className="text-slate-500">{label}</dt>
-                <dd className="font-medium text-slate-900">{value}</dd>
+                <dt className="text-[#766e63]">{label}</dt>
+                <dd className="font-medium text-[#25211c]">{value}</dd>
               </div>
             ))}
           </dl>
 
-          {/* Minggu 3: sambungkan dengan sesi login (Rafsya).
-              Pelamar yang sudah login membuka form lamaran, yang belum login ke /login. */}
-          <Link
-            href="/login"
-            className="mt-6 block rounded-lg bg-indigo-600 px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-          >
-            Lamar Sekarang
-          </Link>
-          <p className="mt-2 text-xs text-slate-500">
-            Belum login? Kamu akan diarahkan ke halaman masuk.
-          </p>
+          <ApplyButton jobId={job.id} role={user?.role ?? null} />
         </aside>
       </div>
 
       {others.length > 0 && (
         <section className="mt-12">
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-semibold text-[#25211c]">
             Lowongan lain dari {job.company}
           </h2>
           <ul className="mt-4 grid gap-4 md:grid-cols-2">
@@ -166,11 +159,11 @@ function DetailSkeleton() {
       className="mt-6 grid gap-8 lg:grid-cols-[1fr_18rem]"
     >
       <div className="space-y-4">
-        <div className="h-20 animate-pulse rounded-xl bg-slate-100" />
-        <div className="h-40 animate-pulse rounded-xl bg-slate-100" />
-        <div className="h-40 animate-pulse rounded-xl bg-slate-100" />
+        <div className="h-20 animate-pulse bg-[#f2eee6]" />
+        <div className="h-40 animate-pulse bg-[#f2eee6]" />
+        <div className="h-40 animate-pulse bg-[#f2eee6]" />
       </div>
-      <div className="h-64 animate-pulse rounded-xl bg-slate-100" />
+      <div className="h-64 animate-pulse bg-[#f2eee6]" />
     </div>
   );
 }
