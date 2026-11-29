@@ -1,11 +1,39 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/dal";
 import LogoutButton from "@/components/auth/LogoutButton";
-import { getCurrentUser } from "@/lib/auth/dal";
 
-// Kerangka halaman dashboard: header + tombol keluar. Isi halaman lewat `children`.
-// Jika tidak ada children, tampil `description` sebagai placeholder.
-export default async function DashboardHome({ title, description, children }) {
+const roleLabels = {
+  pelamar: "Pelamar",
+  perusahaan: "Perusahaan",
+  admin: "Administrator",
+};
+
+const dashboardLinks = {
+  pelamar: [
+    { href: "/dashboard/pelamar", label: "Ringkasan" },
+    { href: "/lowongan", label: "Cari Lowongan" },
+    { href: "/perusahaan", label: "Daftar Perusahaan" },
+  ],
+  perusahaan: [
+    { href: "/dashboard/perusahaan", label: "Ringkasan" },
+    { href: "/perusahaan", label: "Daftar Perusahaan" },
+    { href: "/lowongan", label: "Lihat Lowongan" },
+  ],
+  admin: [
+    { href: "/dashboard/admin", label: "Ringkasan" },
+    { href: "/lowongan", label: "Daftar Lowongan" },
+    { href: "/perusahaan", label: "Daftar Perusahaan" },
+  ],
+};
+
+/**
+ * @param {{ title: string, description?: string, children?: import("react").ReactNode }} props
+ */
+export default async function DashboardHome({
+  title,
+  description,
+  children,
+}) {
   const user = await getCurrentUser();
 
   const links = dashboardLinks[user?.role] || [];
