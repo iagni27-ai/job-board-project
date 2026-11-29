@@ -1,8 +1,8 @@
 import "server-only";
-import type { ApplicationStatus, Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import type { ApplicationStatus, Prisma, PrismaClient } from "@prisma/client";
+import { prisma as prismaClient } from "@/lib/prisma";
 import type { ApplyInput, DecisionStatus } from "@/lib/validation/application";
-
+const prisma: PrismaClient = prismaClient;
 // Semua fungsi menerima `user` hasil getCurrentUser(). Identitas dan role
 // SELALU dari sesi server, tidak pernah dari body request.
 

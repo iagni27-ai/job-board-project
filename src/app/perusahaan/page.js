@@ -1,8 +1,41 @@
-
+import { Suspense } from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 
-export default async function PerusahaanPage() {
+// Query database adalah data per-request. Karena cacheComponents aktif, harus
+// dibaca di dalam <Suspense>; di luar itu next build gagal saat prerender.
+export default function PerusahaanPage() {
+  return (
+    <Suspense fallback={<PerusahaanSkeleton />}>
+      <PerusahaanList />
+    </Suspense>
+  );
+}
+
+function PerusahaanSkeleton() {
+  return (
+    <section
+      aria-busy="true"
+      className="min-h-screen bg-[#fbfaf7] px-5 py-12 sm:px-8 lg:px-10"
+    >
+      <div className="mx-auto max-w-[1100px] animate-pulse">
+        <div className="h-4 w-32 bg-[#ece6dc]" />
+        <div className="mt-4 h-9 w-72 bg-[#ece6dc]" />
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }, (_, index) => (
+            <div
+              key={index}
+              className="h-44 rounded-xl border border-[#e8e2d8] bg-white"
+            />
+          ))}
+        </div>
+        <p className="sr-only">Memuat daftar perusahaan...</p>
+      </div>
+    </section>
+  );
+}
+
+async function PerusahaanList() {
   const companies = await prisma.company.findMany({
     include: {
       jobs: {
