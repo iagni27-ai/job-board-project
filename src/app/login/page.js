@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import Link from "next/link";
 import GuestGuard from "@/components/auth/GuestGuard";
@@ -10,41 +9,78 @@ export const metadata = {
 
 export default function LoginPage() {
   return (
-    <main className="min-h-[75vh] bg-[#fbfaf7] px-5 py-16 sm:py-20">
-      <div className="mx-auto w-full max-w-[440px]">
-        <div className="mb-8 text-center">
+    <main className="bg-[#fbfaf7] px-5 py-12 sm:px-8 sm:py-16">
+      <div className="mx-auto grid max-w-6xl overflow-hidden border border-[#e8e2d8] bg-white lg:grid-cols-[1fr_0.9fr]">
+        <section className="relative flex min-h-[360px] flex-col justify-between overflow-hidden bg-[#29251f] p-8 text-white sm:p-12 lg:min-h-[620px]">
+          <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full border border-white/10" />
+          <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full border border-white/10" />
+
           <Link
             href="/"
-            className="text-xl font-semibold tracking-tight text-[#25211c]"
+            className="relative z-10 text-xl font-semibold tracking-tight"
           >
-            JobBoard
+            JobBoard<span className="text-[#d28a64]">.</span>
           </Link>
-          <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#a16b4e]">
-            Selamat datang kembali
-          </p>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[#25211c]">
-            Masuk ke akun
-          </h1>
-          <p className="mt-2 text-sm text-[#766e63]">
-            Masukkan email dan password untuk melanjutkan.
-          </p>
-        </div>
 
-        <div className="border border-[#e8e2d8] bg-white p-6 sm:p-8">
-          <Suspense
-            fallback={
-              <p className="text-sm text-[#766e63]">Memuat...</p>
-            }
-          >
-            <GuestGuard>
-              <LoginForm />
-            </GuestGuard>
-          </Suspense>
-        </div>
+          <div className="relative z-10 max-w-md py-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d9a17e]">
+              Your next career move
+            </p>
 
-        <p className="mt-6 text-center text-xs text-[#8a8175]">
-          Dengan masuk, kamu dapat mengakses layanan JobBoard.
-        </p>
+            <h1 className="mt-5 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+              Temukan peluang yang membawa kariermu lebih jauh.
+            </h1>
+
+            <p className="mt-6 max-w-sm text-sm leading-7 text-white/65">
+              Masuk ke JobBoard untuk menemukan lowongan, mengelola lamaran,
+              dan terhubung dengan peluang karier yang tepat.
+            </p>
+          </div>
+
+          <p className="relative z-10 text-xs text-white/40">
+            Platform pencarian kerja dan rekrutmen.
+          </p>
+        </section>
+
+        <section className="flex items-center justify-center px-6 py-12 sm:px-12 lg:px-14">
+          <div className="w-full max-w-md">
+            <div className="mb-9">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#a65f40]">
+                Welcome back
+              </p>
+
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#25211c]">
+                Masuk ke akunmu
+              </h2>
+
+              <p className="mt-3 text-sm leading-6 text-[#766e63]">
+                Masukkan email dan password yang terdaftar untuk melanjutkan.
+              </p>
+            </div>
+
+            <Suspense
+              fallback={
+                <p className="text-sm text-[#766e63]">Memuat formulir...</p>
+              }
+            >
+              <GuestGuard>
+                <LoginForm />
+              </GuestGuard>
+            </Suspense>
+
+            <div className="mt-8 border-t border-[#eee9e1] pt-5">
+              <p className="text-center text-xs leading-5 text-[#91877b]">
+                Belum memiliki akun?{" "}
+                <Link
+                  href="/register"
+                  className="font-semibold text-[#a65f40] hover:text-[#25211c]"
+                >
+                  Daftar sekarang
+                </Link>
+              </p>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   );

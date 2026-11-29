@@ -1,0 +1,5 @@
+[33mbce6b9a[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfeature/backend[m[33m)[m feat: improve job search and salary filters
+[33m53bcc54[m[33m ([m[1;31morigin/feature/backend[m[33m)[m Merge remote-tracking branch 'origin/main' into feature/backend
+[33mb1a83a7[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m update frontend
+[33md677ca7[m feat: setup database schema and prisma migrations
+[33m4451a3d[m Week2

@@ -17,7 +17,7 @@ import { DEFAULT_FILTERS, buildHref } from "@/lib/jobQuery";
 export const metadata = {
   title: "Lowongan Kerja",
   description:
-    "Cari lowongan kerja berdasarkan posisi, kategori, lokasi, dan tipe pekerjaan.",
+    "Cari lowongan kerja berdasarkan posisi, kategori, lokasi, tipe pekerjaan, dan gaji.",
 };
 
 const first = (value) => (Array.isArray(value) ? value[0] : value);
@@ -59,6 +59,8 @@ async function SearchSection({ searchParams }) {
     lokasi: first(raw.lokasi),
     kategori: asList(raw.kategori),
     tipe: asList(raw.tipe),
+    gajiMin: first(raw.gajiMin),
+    gajiMax: first(raw.gajiMax),
     urut: first(raw.urut),
     page: first(raw.page),
   });
@@ -73,7 +75,8 @@ async function SearchSection({ searchParams }) {
   } else {
     try {
       result = await getJobs(filters);
-    } catch {
+    } catch (error) {
+      console.error("Gagal mengambil lowongan:", error);
       errorMessage = "Lowongan gagal dimuat. Coba lagi beberapa saat lagi.";
     }
   }

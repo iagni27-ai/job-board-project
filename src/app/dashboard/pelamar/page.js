@@ -4,7 +4,9 @@ import StatusBadge from "@/components/dashboard/StatusBadge";
 import { requireRole } from "@/lib/auth/dal";
 import { listApplicationsForApplicant } from "@/lib/applications";
 
-export const metadata = { title: "Dashboard Pelamar" };
+export const metadata = {
+  title: "Dashboard Pelamar",
+};
 
 const dateFormatter = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
@@ -12,50 +14,148 @@ const dateFormatter = new Intl.DateTimeFormat("id-ID", {
   year: "numeric",
 });
 
+function StatCard({ label, value, description }) {
+  return (
+    <div className="border border-[#e8e2d8] bg-white p-5">
+      <p className="text-xs font-medium text-[#81786c]">{label}</p>
+
+      <p className="mt-3 text-3xl font-semibold tracking-tight text-[#29251f]">
+        {value}
+      </p>
+
+      <p className="mt-2 text-xs text-[#a49a8e]">{description}</p>
+    </div>
+  );
+}
+
 export default async function PelamarDashboardPage() {
   const user = await requireRole("pelamar");
+
   const applications = await listApplicationsForApplicant(user.id);
+
+  const total = applications.length;
+  const pending = applications.filter(
+    (item) => item.status === "dikirim"
+  ).length;
+  const accepted = applications.filter(
+    (item) => item.status === "diterima"
+  ).length;
+  const rejected = applications.filter(
+    (item) => item.status === "ditolak"
+  ).length;
 
   return (
     <DashboardHome title="Dashboard Pelamar">
-      <h2 className="mt-8 text-lg font-semibold text-[#25211c]">Riwayat Lamaran</h2>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label="Total Lamaran"
+          value={total}
+          description="Seluruh lamaran pekerjaan"
+        />
 
-      {applications.length === 0 ? (
-        <div className="mt-4 border border-dashed border-[#dcd3c6] p-8 text-center">
-          <p className="text-[#655d52]">Kamu belum melamar lowongan apa pun.</p>
+        <StatCard
+          label="Dalam Proses"
+          value={pending}
+          description="Lamaran menunggu keputusan"
+        />
+
+        <StatCard
+          label="Diterima"
+          value={accepted}
+          description="Lamaran berhasil diterima"
+        />
+
+        <StatCard
+          label="Ditolak"
+          value={rejected}
+          description="Lamaran tidak dilanjutkan"
+        />
+      </div>
+
+      <section className="mt-6 border border-[#e8e2d8] bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee9e1] px-5 py-5">
+          <div>
+            <h2 className="text-base font-semibold text-[#29251f]">
+              Riwayat Lamaran
+            </h2>
+
+            <p className="mt-1 text-xs text-[#91877b]">
+              Pantau perkembangan lamaran pekerjaanmu.
+            </p>
+          </div>
+
           <Link
             href="/lowongan"
-            className="mt-4 inline-block bg-[#25211c] px-4 py-2 text-sm font-medium text-white hover:bg-[#51483e]"
+            className="bg-[#29251f] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#a65f40]"
           >
-            Cari lowongan
+            Cari Lowongan
           </Link>
         </div>
-      ) : (
-        <ul className="mt-4 space-y-3">
-          {applications.map((app) => (
-            <li
-              key={app.id}
-              className="flex flex-wrap items-center justify-between gap-3 border border-[#e8e2d8] bg-white p-4"
+
+        {applications.length === 0 ? (
+          <div className="px-6 py-16 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center bg-[#f7f1eb] text-2xl text-[#a65f40]">
+              ↗
+            </div>
+
+            <h3 className="mt-5 text-sm font-semibold text-[#29251f]">
+              Belum ada lamaran
+            </h3>
+
+            <p className="mx-auto mt-2 max-w-sm text-xs leading-6 text-[#91877b]">
+              Kamu belum mengirim lamaran pekerjaan. Temukan lowongan yang
+              sesuai dengan minat dan kemampuanmu.
+            </p>
+
+            <Link
+              href="/lowongan"
+              className="mt-5 inline-flex border border-[#d9cabc] px-4 py-2.5 text-xs font-semibold text-[#9c5b3c] transition-colors hover:bg-[#fbf4ef]"
             >
-              <div>
-                <Link
-                  href={`/lowongan/${app.jobId}`}
-                  className="font-medium text-[#25211c] hover:text-[#b65b35]"
-                >
-                  {app.jobTitle}
-                </Link>
-                <p className="text-sm text-[#655d52]">
-                  {app.companyName} · {app.jobLocation}
-                </p>
-                <p className="text-xs text-[#766e63]">
-                  Dilamar pada {dateFormatter.format(app.appliedAt)}
-                </p>
-              </div>
-              <StatusBadge status={app.status} />
-            </li>
-          ))}
-        </ul>
-      )}
+              Jelajahi lowongan
+            </Link>
+          </div>
+        ) : (
+          <div className="divide-y divide-[#f0ece5]">
+            {applications.map((app) => (
+              <article
+                key={app.id}
+                className="flex flex-col gap-4 px-5 py-5 transition-colors hover:bg-[#fdfcf9] sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0">
+                  <Link
+                    href={`/lowongan/${app.jobId}`}
+                    className="text-sm font-semibold text-[#29251f] transition-colors hover:text-[#a65f40]"
+                  >
+                    {app.jobTitle}
+                  </Link>
+
+                  <p className="mt-1 text-xs text-[#655d52]">
+                    {app.companyName}
+                  </p>
+
+                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#a49a8e]">
+                    <span>{app.jobLocation}</span>
+                    <span>
+                      Dilamar {dateFormatter.format(app.appliedAt)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 sm:justify-end">
+                  <StatusBadge status={app.status} />
+
+                  <Link
+                    href={`/lowongan/${app.jobId}`}
+                    className="text-xs font-semibold text-[#9c5b3c] hover:underline"
+                  >
+                    Detail
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
     </DashboardHome>
   );
 }
