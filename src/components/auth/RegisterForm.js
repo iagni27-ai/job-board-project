@@ -1,8 +1,6 @@
-
 "use client";
 
-import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { register } from "@/app/actions/auth";
 import FormField from "@/components/auth/FormField";
 import PasswordField from "@/components/auth/PasswordField";
@@ -11,9 +9,13 @@ import { registerSchema } from "@/lib/auth/schemas";
 
 export default function RegisterForm() {
   const [state, formAction, pending] = useActionState(register, undefined);
+
+  const [selectedRole, setSelectedRole] = useState(
+    state?.values?.role || "pelamar"
+  );
+
   const v = useFormValidation(registerSchema, state?.errors);
   const roleError = v.errorFor("role");
-  const selectedRole = state?.values?.role || "pelamar";
 
   return (
     <form
@@ -26,12 +28,16 @@ export default function RegisterForm() {
       className="space-y-5"
     >
       {state?.message && (
-        <p
-          role="alert"
-          className="border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700"
+        <div
+          role={state.success ? "status" : "alert"}
+          className={`border px-4 py-3 text-sm leading-6 ${
+            state.success
+              ? "border-green-200 bg-green-50 text-green-700"
+              : "border-red-200 bg-red-50 text-red-700"
+          }`}
         >
           {state.message}
-        </p>
+        </div>
       )}
 
       <FormField
@@ -71,22 +77,20 @@ export default function RegisterForm() {
         error={v.errorFor("confirmPassword")}
       />
 
-      <fieldset
-        aria-describedby={roleError ? "role-error" : undefined}
-      >
+      <fieldset aria-describedby={roleError ? "role-error" : undefined}>
         <legend className="text-sm font-semibold text-[#383128]">
-          Daftar sebagai
+          Pilih jenis akun
         </legend>
 
         <p className="mt-1 text-xs leading-5 text-[#8a8175]">
-          Pilih jenis akun sesuai kebutuhanmu.
+          Kamu bisa mendaftar sebagai pelamar atau perusahaan.
         </p>
 
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label
             className={`flex cursor-pointer gap-3 border p-4 transition-colors ${
               selectedRole === "pelamar"
-                ? "border-[#a65f40] bg-[#f8f1eb]"
+                ? "border-[#a65f40] bg-[#fbf4ef]"
                 : "border-[#e8e2d8] hover:border-[#b8aa98]"
             }`}
           >
@@ -94,7 +98,8 @@ export default function RegisterForm() {
               type="radio"
               name="role"
               value="pelamar"
-              defaultChecked={selectedRole === "pelamar"}
+              checked={selectedRole === "pelamar"}
+              onChange={() => setSelectedRole("pelamar")}
               className="mt-1 h-4 w-4 shrink-0 accent-[#a65f40]"
             />
 
@@ -102,6 +107,7 @@ export default function RegisterForm() {
               <span className="block text-sm font-semibold text-[#25211c]">
                 Pelamar
               </span>
+
               <span className="mt-1 block text-xs leading-5 text-[#766e63]">
                 Mencari pekerjaan dan mengirim lamaran.
               </span>
@@ -111,7 +117,7 @@ export default function RegisterForm() {
           <label
             className={`flex cursor-pointer gap-3 border p-4 transition-colors ${
               selectedRole === "perusahaan"
-                ? "border-[#a65f40] bg-[#f8f1eb]"
+                ? "border-[#a65f40] bg-[#fbf4ef]"
                 : "border-[#e8e2d8] hover:border-[#b8aa98]"
             }`}
           >
@@ -119,7 +125,8 @@ export default function RegisterForm() {
               type="radio"
               name="role"
               value="perusahaan"
-              defaultChecked={selectedRole === "perusahaan"}
+              checked={selectedRole === "perusahaan"}
+              onChange={() => setSelectedRole("perusahaan")}
               className="mt-1 h-4 w-4 shrink-0 accent-[#a65f40]"
             />
 
@@ -127,6 +134,7 @@ export default function RegisterForm() {
               <span className="block text-sm font-semibold text-[#25211c]">
                 Perusahaan
               </span>
+
               <span className="mt-1 block text-xs leading-5 text-[#766e63]">
                 Memasang lowongan dan mencari kandidat.
               </span>
@@ -138,7 +146,7 @@ export default function RegisterForm() {
           <p
             id="role-error"
             role="alert"
-            className="mt-2 text-sm text-red-600"
+            className="mt-2 text-xs text-red-600"
           >
             {roleError}
           </p>
@@ -148,20 +156,10 @@ export default function RegisterForm() {
       <button
         type="submit"
         disabled={pending}
-        className="h-12 w-full bg-[#25211c] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#a65f40] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6a4e] disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex h-12 w-full items-center justify-center bg-[#29251f] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#a65f40] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a65f40] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {pending ? "Memproses..." : "Buat akun"}
+        {pending ? "Membuat akun..." : "Buat akun"}
       </button>
-
-      <p className="pt-1 text-center text-sm text-[#766e63]">
-        Sudah punya akun?{" "}
-        <Link
-          href="/login"
-          className="font-semibold text-[#a65f40] underline decoration-[#d8b49e] underline-offset-4 hover:text-[#25211c]"
-        >
-          Masuk
-        </Link>
-      </p>
     </form>
   );
 }

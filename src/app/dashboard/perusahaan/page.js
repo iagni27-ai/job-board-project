@@ -5,7 +5,9 @@ import StatusButtons from "@/components/dashboard/StatusButtons";
 import { requireRole } from "@/lib/auth/dal";
 import { listApplicantsForCompany } from "@/lib/applications";
 
-export const metadata = { title: "Dashboard Perusahaan" };
+export const metadata = {
+  title: "Dashboard Perusahaan",
+};
 
 const dateFormatter = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
@@ -13,63 +15,173 @@ const dateFormatter = new Intl.DateTimeFormat("id-ID", {
   year: "numeric",
 });
 
+function StatCard({ label, value, description }) {
+  return (
+    <div className="border border-[#e8e2d8] bg-white p-5">
+      <p className="text-xs font-medium text-[#81786c]">{label}</p>
+
+      <p className="mt-3 text-3xl font-semibold tracking-tight text-[#29251f]">
+        {value}
+      </p>
+
+      <p className="mt-2 text-xs text-[#a49a8e]">{description}</p>
+    </div>
+  );
+}
+
 export default async function PerusahaanDashboardPage() {
   const user = await requireRole("perusahaan");
+
   const jobs = await listApplicantsForCompany(user.id);
+
+  const totalJobs = jobs.length;
+
+  const activeJobs = jobs.filter(
+    (job) => job.status === "aktif"
+  ).length;
+
+  const closedJobs = jobs.filter(
+    (job) => job.status === "ditutup"
+  ).length;
+
+  const totalApplicants = jobs.reduce(
+    (total, job) => total + job.applicants.length,
+    0
+  );
 
   return (
     <DashboardHome title="Dashboard Perusahaan">
-      <h2 className="mt-8 text-lg font-semibold text-[#25211c]">Lowongan & Pendaftar</h2>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label="Total Lowongan"
+          value={totalJobs}
+          description="Seluruh lowongan perusahaan"
+        />
 
-      {jobs.length === 0 ? (
-        <p className="mt-4 border border-dashed border-[#dcd3c6] p-8 text-center text-[#655d52]">
-          Perusahaanmu belum punya lowongan.
-        </p>
-      ) : (
-        <div className="mt-4 space-y-6">
-          {jobs.map((job) => (
-            <section key={job.id} className="border border-[#e8e2d8] bg-white p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <Link
-                  href={`/lowongan/${job.id}`}
-                  className="font-semibold text-[#25211c] hover:text-[#b65b35]"
-                >
-                  {job.title}
-                </Link>
-                <p className="text-sm text-[#766e63]">
-                  {job.applicants.length} pendaftar ·{" "}
-                  {job.status === "aktif" ? "Aktif" : "Ditutup"}
-                </p>
-              </div>
+        <StatCard
+          label="Lowongan Aktif"
+          value={activeJobs}
+          description="Lowongan yang masih dibuka"
+        />
 
-              {job.applicants.length === 0 ? (
-                <p className="mt-3 text-sm text-[#766e63]">Belum ada pendaftar.</p>
-              ) : (
-                <ul className="mt-3 divide-y divide-[#f2eee6]">
-                  {job.applicants.map((applicant) => (
-                    <li
-                      key={applicant.id}
-                      className="flex flex-wrap items-center justify-between gap-3 py-3"
-                    >
-                      <div>
-                        <p className="font-medium text-[#25211c]">{applicant.name}</p>
-                        <p className="text-sm text-[#655d52]">{applicant.email}</p>
-                        <p className="text-xs text-[#766e63]">
-                          Melamar {dateFormatter.format(applicant.appliedAt)}
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <StatusBadge status={applicant.status} />
-                        <StatusButtons applicationId={applicant.id} status={applicant.status} />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          ))}
+        <StatCard
+          label="Lowongan Ditutup"
+          value={closedJobs}
+          description="Lowongan yang sudah ditutup"
+        />
+
+        <StatCard
+          label="Total Kandidat"
+          value={totalApplicants}
+          description="Seluruh pelamar yang masuk"
+        />
+      </div>
+
+      <section className="mt-6 border border-[#e8e2d8] bg-white">
+        <div className="border-b border-[#eee9e1] px-5 py-5">
+          <h2 className="text-base font-semibold text-[#29251f]">
+            Manajemen Kandidat
+          </h2>
+
+          <p className="mt-1 text-xs text-[#91877b]">
+            Lihat kandidat yang mendaftar pada lowongan perusahaanmu.
+          </p>
         </div>
-      )}
+
+        {jobs.length === 0 ? (
+          <div className="px-6 py-16 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center bg-[#f7f1eb] text-2xl text-[#a65f40]">
+              +
+            </div>
+
+            <h3 className="mt-5 text-sm font-semibold text-[#29251f]">
+              Belum ada lowongan
+            </h3>
+
+            <p className="mx-auto mt-2 max-w-sm text-xs leading-6 text-[#91877b]">
+              Perusahaanmu belum memiliki lowongan pekerjaan yang terdaftar.
+            </p>
+
+            <p className="mt-4 text-xs text-[#9c5b3c]">
+              Fitur tambah dan pengelolaan lowongan akan kita kerjakan pada
+              paket CRUD lowongan.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-5 p-4 sm:p-5">
+            {jobs.map((job) => (
+              <article
+                key={job.id}
+                className="border border-[#eee9e1]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-[#faf8f4] px-4 py-4">
+                  <div>
+                    <Link
+                      href={`/lowongan/${job.id}`}
+                      className="text-sm font-semibold text-[#29251f] transition-colors hover:text-[#a65f40]"
+                    >
+                      {job.title}
+                    </Link>
+
+                    <p className="mt-1 text-xs text-[#91877b]">
+                      {job.applicants.length} kandidat terdaftar
+                    </p>
+                  </div>
+
+                  <span
+                    className={`border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider ${
+                      job.status === "aktif"
+                        ? "border-green-200 bg-green-50 text-green-700"
+                        : "border-[#e8e2d8] bg-white text-[#81786c]"
+                    }`}
+                  >
+                    {job.status === "aktif" ? "Aktif" : "Ditutup"}
+                  </span>
+                </div>
+
+                {job.applicants.length === 0 ? (
+                  <p className="px-4 py-6 text-xs text-[#91877b]">
+                    Belum ada kandidat yang mendaftar pada lowongan ini.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-[#f0ece5]">
+                    {job.applicants.map((applicant) => (
+                      <div
+                        key={applicant.id}
+                        className="flex flex-col gap-4 px-4 py-4 lg:flex-row lg:items-center lg:justify-between"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-[#29251f]">
+                            {applicant.name}
+                          </p>
+
+                          <p className="mt-1 break-all text-xs text-[#81786c]">
+                            {applicant.email}
+                          </p>
+
+                          <p className="mt-1 text-[11px] text-[#a49a8e]">
+                            Melamar{" "}
+                            {dateFormatter.format(applicant.appliedAt)}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-end">
+                          <StatusBadge status={applicant.status} />
+
+                          <StatusButtons
+                            applicationId={applicant.id}
+                            status={applicant.status}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
     </DashboardHome>
   );
 }
