@@ -1,13 +1,57 @@
-
 import { Suspense } from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 
-export const metadata = {
-  title: "Perusahaan",
-};
-
+// Query database adalah data per-request. Karena cacheComponents aktif, harus
+// dibaca di dalam <Suspense>; di luar itu next build gagal saat prerender.
 export default function PerusahaanPage() {
+  return (
+    <Suspense fallback={<PerusahaanSkeleton />}>
+      <PerusahaanList />
+    </Suspense>
+  );
+}
+
+function PerusahaanSkeleton() {
+  return (
+    <section
+      aria-busy="true"
+      className="min-h-screen bg-[#fbfaf7] px-5 py-12 sm:px-8 lg:px-10"
+    >
+      <div className="mx-auto max-w-[1100px] animate-pulse">
+        <div className="h-4 w-32 bg-[#ece6dc]" />
+        <div className="mt-4 h-9 w-72 bg-[#ece6dc]" />
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }, (_, index) => (
+            <div
+              key={index}
+              className="h-44 rounded-xl border border-[#e8e2d8] bg-white"
+            />
+          ))}
+        </div>
+        <p className="sr-only">Memuat daftar perusahaan...</p>
+      </div>
+    </section>
+  );
+}
+
+async function PerusahaanList() {
+  const companies = await prisma.company.findMany({
+    include: {
+      jobs: {
+        where: {
+          status: "aktif",
+        },
+        select: {
+          id: true,
+        },
+      },
+    },
+    orderBy: {
+      name: "asc",
+    },
+  });
+
   return (
     <section className="min-h-screen bg-[#fbfaf7] px-5 py-12 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-[1100px]">
@@ -24,96 +68,58 @@ export default function PerusahaanPage() {
           </p>
         </div>
 
-        <Suspense fallback={<CompanyListSkeleton />}>
-          <CompanyDirectory />
-        </Suspense>
+        <div className="mb-6 flex items-center justify-between border-b border-[#e8e2d8] pb-4">
+          <h2 className="font-medium text-[#25211c]">
+            Daftar Perusahaan
+          </h2>
+          <span className="text-sm text-[#766d62]">
+            {companies.length} perusahaan
+          </span>
+        </div>
+
+        {companies.length === 0 ? (
+          <div className="rounded-xl border border-[#e8e2d8] bg-white px-6 py-12 text-center">
+            <p className="font-medium text-[#25211c]">
+              Belum ada perusahaan tersedia.
+            </p>
+            <p className="mt-2 text-sm text-[#766d62]">
+              Informasi perusahaan akan ditampilkan di sini.
+            </p>
+          </div>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {companies.map((company) => (
+              <article
+                key={company.id}
+                className="flex flex-col rounded-xl border border-[#e8e2d8] bg-white p-6 transition-shadow hover:shadow-md"
+              >
+                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-lg bg-[#f3efe6] text-lg font-semibold text-[#25211c]">
+                  {company.name?.charAt(0)?.toUpperCase() ?? "P"}
+                </div>
+
+                <h3 className="text-lg font-semibold text-[#25211c]">
+                  {company.name}
+                </h3>
+
+                <p className="mt-2 text-sm text-[#766d62]">
+                  {company.location || "Lokasi belum dicantumkan"}
+                </p>
+
+                <p className="mt-3 text-sm text-[#766d62]">
+                  {company.jobs.length} lowongan aktif
+                </p>
+
+                <Link
+                  href={`/perusahaan/${company.id}`}
+                  className="mt-6 inline-flex w-fit items-center text-sm font-semibold text-[#b65b35] transition-colors hover:text-[#8e4328]"
+                >
+                  Lihat Profil Perusahaan →
+                </Link>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
     </section>
-  );
-}
-
-async function CompanyDirectory() {
-  const companies = await prisma.company.findMany({
-    include: {
-      jobs: {
-        where: {
-          status: "aktif",
-          OR: [{ deadline: null }, { deadline: { gte: new Date() } }],
-        },
-        select: {
-          id: true,
-        },
-      },
-    },
-    orderBy: {
-      name: "asc",
-    },
-  });
-
-  return (
-    <>
-      <div className="mb-6 flex items-center justify-between border-b border-[#e8e2d8] pb-4">
-        <h2 className="font-medium text-[#25211c]">Daftar Perusahaan</h2>
-        <span className="text-sm text-[#766d62]">
-          {companies.length} perusahaan
-        </span>
-      </div>
-
-      {companies.length === 0 ? (
-        <div className="rounded-xl border border-[#e8e2d8] bg-white px-6 py-12 text-center">
-          <p className="font-medium text-[#25211c]">
-            Belum ada perusahaan tersedia.
-          </p>
-          <p className="mt-2 text-sm text-[#766d62]">
-            Informasi perusahaan akan ditampilkan di sini.
-          </p>
-        </div>
-      ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {companies.map((company) => (
-            <article
-              key={company.id}
-              className="flex flex-col rounded-xl border border-[#e8e2d8] bg-white p-6 transition-shadow hover:shadow-md"
-            >
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-lg bg-[#f3efe6] text-lg font-semibold text-[#25211c]">
-                {company.name?.charAt(0)?.toUpperCase() ?? "P"}
-              </div>
-
-              <h3 className="text-lg font-semibold text-[#25211c]">
-                {company.name}
-              </h3>
-
-              <p className="mt-2 text-sm text-[#766d62]">
-                {company.location || "Lokasi belum dicantumkan"}
-              </p>
-
-              <p className="mt-3 text-sm text-[#766d62]">
-                {company.jobs.length} lowongan aktif
-              </p>
-
-              <Link
-                href={`/perusahaan/${company.id}`}
-                className="mt-6 inline-flex w-fit items-center text-sm font-semibold text-[#b65b35] transition-colors hover:text-[#8e4328]"
-              >
-                Lihat Profil Perusahaan →
-              </Link>
-            </article>
-          ))}
-        </div>
-      )}
-    </>
-  );
-}
-
-function CompanyListSkeleton() {
-  return (
-    <div aria-busy="true" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {[1, 2, 3].map((item) => (
-        <div
-          key={item}
-          className="h-52 animate-pulse rounded-xl border border-[#e8e2d8] bg-[#f3efe6]"
-        />
-      ))}
-    </div>
   );
 }

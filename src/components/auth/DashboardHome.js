@@ -30,6 +30,9 @@ const dashboardLinks = {
   ],
 };
 
+/**
+ * @param {{ title: string, description?: string, children?: import("react").ReactNode }} props
+ */
 export default async function DashboardHome({
   title,
   description,
