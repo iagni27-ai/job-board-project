@@ -36,12 +36,28 @@ export async function findUserById(id) {
 
 export async function createUser({ id, name, email, role }) {
   try {
+    const cleanName = name?.trim() || "Pengguna";
+
     const user = await prisma.user.create({
       data: {
         id,
         email: email.toLowerCase().trim(),
-        fullName: name,
+        fullName: cleanName,
         role,
+        company:
+          role === "perusahaan"
+            ? {
+                create: {
+                  name: cleanName,
+                },
+              }
+            : undefined,
+        applicantProfile:
+          role === "pelamar"
+            ? {
+                create: {},
+              }
+            : undefined,
       },
     });
 

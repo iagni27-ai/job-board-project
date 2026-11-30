@@ -6,49 +6,12 @@ import { useState } from "react";
 import { navLinks, siteName } from "@/data/site";
 import { logout } from "@/app/actions/auth";
 
-export default function NavbarClient({ user, dashboardHref }) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  function closeMenu() {
-    setIsOpen(false);
-  }
-
-  function AuthLinks({ mobile = false }) {
-    if (user) {
-      return (
-        <>
-          <Link
-            href={dashboardHref}
-            onClick={closeMenu}
-            className={
-              mobile
-                ? "text-sm font-medium text-[#51483e]"
-                : "px-3 py-2 text-sm font-medium text-[#51483e] hover:text-[#b65b35]"
-            }
-          >
-            Dashboard
-          </Link>
-
-          <form action={logout}>
-            <button
-              type="submit"
-              className={
-                mobile
-                  ? "ml-6 bg-[#25211c] px-5 py-2.5 text-sm font-medium text-white"
-                  : "ml-3 bg-[#25211c] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#51483e]"
-              }
-            >
-              Keluar
-            </button>
-          </form>
-        </>
-      );
-    }
-
+function AuthLinks({ user, dashboardHref, closeMenu, mobile = false }) {
+  if (user) {
     return (
       <>
         <Link
-          href="/login"
+          href={dashboardHref}
           onClick={closeMenu}
           className={
             mobile
@@ -56,22 +19,59 @@ export default function NavbarClient({ user, dashboardHref }) {
               : "px-3 py-2 text-sm font-medium text-[#51483e] hover:text-[#b65b35]"
           }
         >
-          Masuk
+          Dashboard
         </Link>
 
-        <Link
-          href="/register"
-          onClick={closeMenu}
-          className={
-            mobile
-              ? "ml-6 bg-[#25211c] px-5 py-2.5 text-sm font-medium text-white"
-              : "ml-3 bg-[#25211c] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#51483e]"
-          }
-        >
-          Daftar Akun
-        </Link>
+        <form action={logout}>
+          <button
+            type="submit"
+            className={
+              mobile
+                ? "ml-6 bg-[#25211c] px-5 py-2.5 text-sm font-medium text-white"
+                : "ml-3 bg-[#25211c] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#51483e]"
+            }
+          >
+            Keluar
+          </button>
+        </form>
       </>
     );
+  }
+
+  return (
+    <>
+      <Link
+        href="/login"
+        onClick={closeMenu}
+        className={
+          mobile
+            ? "text-sm font-medium text-[#51483e]"
+            : "px-3 py-2 text-sm font-medium text-[#51483e] hover:text-[#b65b35]"
+        }
+      >
+        Masuk
+      </Link>
+
+      <Link
+        href="/register"
+        onClick={closeMenu}
+        className={
+          mobile
+            ? "ml-6 bg-[#25211c] px-5 py-2.5 text-sm font-medium text-white"
+            : "ml-3 bg-[#25211c] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#51483e]"
+        }
+      >
+        Daftar Akun
+      </Link>
+    </>
+  );
+}
+
+export default function NavbarClient({ user, dashboardHref }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  function closeMenu() {
+    setIsOpen(false);
   }
 
   return (
@@ -99,7 +99,11 @@ export default function NavbarClient({ user, dashboardHref }) {
         </ul>
 
         <div className="hidden items-center justify-self-end md:flex">
-          <AuthLinks />
+          <AuthLinks
+            user={user}
+            dashboardHref={dashboardHref}
+            closeMenu={closeMenu}
+          />
         </div>
 
         <button
@@ -147,7 +151,12 @@ export default function NavbarClient({ user, dashboardHref }) {
           </ul>
 
           <div className="mt-5 flex items-center border-t border-[#e8e2d8] pt-5">
-            <AuthLinks mobile />
+            <AuthLinks
+              user={user}
+              dashboardHref={dashboardHref}
+              closeMenu={closeMenu}
+              mobile
+            />
           </div>
         </div>
       )}

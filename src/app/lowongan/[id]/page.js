@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import ApplyButton from "@/components/jobs/ApplyButton";
 import JobListCard from "@/components/jobs/JobListCard";
 import { getCurrentUser } from "@/lib/auth/dal";
+import { getApplicantProfile } from "@/lib/profiles";
 import { getJobById, getOtherJobsByCompany } from "@/lib/jobs";
 import { idParamSchema } from "@/lib/validation/jobSearch";
 
@@ -37,8 +38,16 @@ async function JobDetail({ params }) {
   const job = await getJobById(parsedId.data);
   if (!job) notFound();
 
-  const others = await getOtherJobsByCompany(job.company, job.id);
+  const others = await getOtherJobsByCompany(job.companyId, job.id);
   const user = await getCurrentUser();
+  const profile = user?.role === "pelamar" ? await getApplicantProfile(user) : null;
+
+  const closedMessage =
+    job.status !== "aktif"
+      ? "Lowongan ini sudah ditutup oleh perusahaan."
+      : job.isExpired
+        ? "Batas waktu lamaran untuk lowongan ini sudah berakhir."
+        : "";
 
   const summary = [
     ["Gaji", job.salary],
@@ -51,6 +60,7 @@ async function JobDetail({ params }) {
     <>
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_18rem]">
         <article className="min-w-0">
+          {job.imageUrl && <div role="img" aria-label={`Gambar lowongan ${job.title}`} className="mb-6 h-64 w-full bg-cover bg-center" style={{ backgroundImage: `url("${job.imageUrl}")` }} />}
           <header className="flex items-start gap-4">
             <div
               aria-hidden="true"
@@ -89,30 +99,36 @@ async function JobDetail({ params }) {
             <h2 className="text-lg font-semibold text-[#25211c]">
               Deskripsi pekerjaan
             </h2>
-            <p className="mt-2 max-w-prose leading-relaxed text-[#51483e]">
+            <p className="mt-2 max-w-prose whitespace-pre-line leading-relaxed text-[#51483e]">
               {job.description}
             </p>
           </section>
 
-          <section className="mt-8">
-            <h2 className="text-lg font-semibold text-[#25211c]">
-              Tanggung jawab
-            </h2>
-            <ul className="mt-2 max-w-prose list-disc space-y-1 pl-5 text-[#51483e]">
-              {job.responsibilities.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
+          {job.responsibilities.length > 0 && (
+            <section className="mt-8">
+              <h2 className="text-lg font-semibold text-[#25211c]">
+                Tanggung jawab
+              </h2>
+              <ul className="mt-2 max-w-prose list-disc space-y-1 pl-5 text-[#51483e]">
+                {job.responsibilities.map((item, idx) => (
+                  <li key={`${idx}-${item}`}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-          <section className="mt-8">
-            <h2 className="text-lg font-semibold text-[#25211c]">Kualifikasi</h2>
-            <ul className="mt-2 max-w-prose list-disc space-y-1 pl-5 text-[#51483e]">
-              {job.qualifications.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
+          {job.qualifications.length > 0 && (
+            <section className="mt-8">
+              <h2 className="text-lg font-semibold text-[#25211c]">
+                Kualifikasi
+              </h2>
+              <ul className="mt-2 max-w-prose list-disc space-y-1 pl-5 text-[#51483e]">
+                {job.qualifications.map((item, idx) => (
+                  <li key={`${idx}-${item}`}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )}
         </article>
 
         <aside
@@ -129,7 +145,13 @@ async function JobDetail({ params }) {
             ))}
           </dl>
 
-          <ApplyButton jobId={job.id} role={user?.role ?? null} />
+          <ApplyButton
+            jobId={job.id}
+            role={user?.role ?? null}
+            hasCv={Boolean(profile?.cvKey)}
+            isOpen={job.isAcceptingApplications}
+            closedMessage={closedMessage}
+          />
         </aside>
       </div>
 

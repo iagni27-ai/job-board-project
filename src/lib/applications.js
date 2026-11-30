@@ -18,7 +18,7 @@ export function statusLabel(status) {
 // Pelamar
 // ---------------------------------------------------------------------
 
-export async function createApplication(user, { jobId, cvKey }) {
+export async function createApplication(user, { jobId, documentKeys = [] }) {
   if (user.role !== "pelamar") return { error: "Hanya pelamar yang bisa melamar", status: 403 };
 
   const job = await prisma.job.findUnique({
@@ -31,19 +31,19 @@ export async function createApplication(user, { jobId, cvKey }) {
     return { error: "Batas lamar sudah lewat", status: 409 };
   }
 
-  let finalCvKey = cvKey;
-  if (!finalCvKey) {
-    const profile = await prisma.applicantProfile.findUnique({
-      where: { userId: user.id },
-      select: { cvKey: true },
-    });
-    finalCvKey = profile?.cvKey ?? null;
-  }
+  const profile = await prisma.applicantProfile.findUnique({
+    where: { userId: user.id },
+    select: { cvKey: true },
+  });
+  const finalCvKey = profile?.cvKey ?? null;
   if (!finalCvKey) return { error: "CV wajib diunggah sebelum melamar", status: 400 };
+  if (!finalCvKey.startsWith(`${user.id}/`) || documentKeys.some((key) => !key.startsWith(`${user.id}/`))) {
+    return { error: "Berkas lamaran tidak valid.", status: 400 };
+  }
 
   try {
     const application = await prisma.application.create({
-      data: { jobId, applicantId: user.id, cvKey: finalCvKey },
+      data: { jobId, applicantId: user.id, cvKey: finalCvKey, documentKeys },
       select: { id: true, status: true, appliedAt: true },
     });
     return { application };
@@ -104,7 +104,20 @@ export async function listApplicantsForCompany(userId) {
           status: true,
           appliedAt: true,
           cvKey: true,
-          applicant: { select: { fullName: true, email: true } },
+          documentKeys: true,
+          applicant: {
+            select: {
+              fullName: true,
+              email: true,
+              applicantProfile: {
+                select: {
+                  phone: true,
+                  education: true,
+                  location: true,
+                },
+              },
+            },
+          },
         },
       },
     },
@@ -119,8 +132,12 @@ export async function listApplicantsForCompany(userId) {
       status: app.status,
       appliedAt: app.appliedAt,
       cvKey: app.cvKey,
+      documentKeys: app.documentKeys,
       name: app.applicant.fullName || "Pelamar",
       email: app.applicant.email,
+      phone: app.applicant.applicantProfile?.phone || "",
+      education: app.applicant.applicantProfile?.education || "",
+      location: app.applicant.applicantProfile?.location || "",
     })),
   }));
 }

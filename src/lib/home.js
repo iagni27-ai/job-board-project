@@ -2,12 +2,15 @@
 import { prisma } from "@/lib/prisma";
 
 export async function getPopularCategories() {
+  const activeWhere = {
+    status: "aktif",
+    OR: [{ deadline: null }, { deadline: { gte: new Date() } }],
+  };
+
   const categories = await prisma.category.findMany({
     where: {
       jobs: {
-        some: {
-          status: "aktif",
-        },
+        some: activeWhere,
       },
     },
     select: {
@@ -16,9 +19,7 @@ export async function getPopularCategories() {
       _count: {
         select: {
           jobs: {
-            where: {
-              status: "aktif",
-            },
+            where: activeWhere,
           },
         },
       },

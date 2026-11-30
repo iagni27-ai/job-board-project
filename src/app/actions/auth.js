@@ -117,6 +117,8 @@ export async function register(_prevState, formData) {
 }
 
 export async function login(_prevState, formData) {
+  const requestedNext = text(formData, "next");
+  const nextPath = requestedNext.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "";
   const parsed = loginSchema.safeParse({
     email: text(formData, "email").toLowerCase(),
     password: formData.get("password"),
@@ -172,7 +174,7 @@ export async function login(_prevState, formData) {
 
   resetRateLimit(`login:${email}`);
 
-  redirect(dashboardPathFor(user.role));
+  redirect(nextPath || dashboardPathFor(user.role));
 }
 
 export async function logout() {

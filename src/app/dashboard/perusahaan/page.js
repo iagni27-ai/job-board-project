@@ -2,6 +2,7 @@ import Link from "next/link";
 import DashboardHome from "@/components/auth/DashboardHome";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import StatusButtons from "@/components/dashboard/StatusButtons";
+import ApplicationDocuments from "@/components/dashboard/ApplicationDocuments";
 import { requireRole } from "@/lib/auth/dal";
 import { listApplicantsForCompany } from "@/lib/applications";
 
@@ -78,14 +79,39 @@ export default async function PerusahaanDashboardPage() {
       </div>
 
       <section className="mt-6 border border-[#e8e2d8] bg-white">
-        <div className="border-b border-[#eee9e1] px-5 py-5">
-          <h2 className="text-base font-semibold text-[#29251f]">
-            Manajemen Kandidat
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee9e1] px-5 py-5">
+          <div>
+            <h2 className="text-base font-semibold text-[#29251f]">
+              Manajemen Kandidat
+            </h2>
 
-          <p className="mt-1 text-xs text-[#91877b]">
-            Lihat kandidat yang mendaftar pada lowongan perusahaanmu.
-          </p>
+            <p className="mt-1 text-xs text-[#91877b]">
+              Lihat kandidat yang mendaftar pada lowongan perusahaanmu.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/dashboard/perusahaan/profil"
+              className="border border-[#ded6ca] bg-white px-4 py-2.5 text-xs font-semibold text-[#655d52] transition-colors hover:border-[#a65f40] hover:text-[#a65f40]"
+            >
+              Profil Perusahaan
+            </Link>
+
+            <Link
+              href="/dashboard/perusahaan/lowongan"
+              className="border border-[#ded6ca] bg-white px-4 py-2.5 text-xs font-semibold text-[#29251f] transition-colors hover:border-[#a65f40] hover:text-[#a65f40]"
+            >
+              Kelola Lowongan
+            </Link>
+
+            <Link
+              href="/dashboard/perusahaan/lowongan/baru"
+              className="bg-[#29251f] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#a65f40]"
+            >
+              + Pasang Lowongan
+            </Link>
+          </div>
         </div>
 
         {jobs.length === 0 ? (
@@ -102,10 +128,12 @@ export default async function PerusahaanDashboardPage() {
               Perusahaanmu belum memiliki lowongan pekerjaan yang terdaftar.
             </p>
 
-            <p className="mt-4 text-xs text-[#9c5b3c]">
-              Fitur tambah dan pengelolaan lowongan akan kita kerjakan pada
-              paket CRUD lowongan.
-            </p>
+            <Link
+              href="/dashboard/perusahaan/lowongan/baru"
+              className="mt-5 inline-flex bg-[#29251f] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#a65f40]"
+            >
+              Pasang Lowongan Pertama
+            </Link>
           </div>
         ) : (
           <div className="space-y-5 p-4 sm:p-5">
@@ -157,12 +185,23 @@ export default async function PerusahaanDashboardPage() {
 
                           <p className="mt-1 break-all text-xs text-[#81786c]">
                             {applicant.email}
+                            {applicant.phone ? ` · ${applicant.phone}` : ""}
                           </p>
+
+                          {(applicant.education || applicant.location) && (
+                            <p className="mt-1 text-xs text-[#655d52]">
+                              {[applicant.education, applicant.location]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </p>
+                          )}
 
                           <p className="mt-1 text-[11px] text-[#a49a8e]">
                             Melamar{" "}
                             {dateFormatter.format(applicant.appliedAt)}
+                            {applicant.cvKey ? " · CV terlampir" : ""}
                           </p>
+                          <ApplicationDocuments applicationId={applicant.id} documentCount={applicant.documentKeys?.length ?? 0} />
                         </div>
 
                         <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-end">

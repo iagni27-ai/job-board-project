@@ -5,9 +5,7 @@ import { z } from "zod";
 
 export const applySchema = z.object({
   jobId: z.string({ error: "Lowongan wajib dipilih" }).uuid("ID lowongan tidak valid"),
-  // Sementara diisi manual/placeholder sampai Object Storage (Zahra) siap.
-  // Jika kosong, dipakai cvKey dari profil pelamar.
-  cvKey: z.string().trim().min(1).max(255, "Kunci CV terlalu panjang").optional(),
+  documentKeys: z.array(z.string().trim().min(1).max(255)).max(5).optional(),
 });
 
 // Perusahaan hanya boleh memutuskan Terima atau Tolak, bukan kembali ke "dikirim".

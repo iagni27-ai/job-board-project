@@ -7,7 +7,9 @@ export const metadata = {
   title: "Masuk",
 };
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }) {
+  const params = await searchParams;
+  const next = typeof params?.next === "string" && params.next.startsWith("/") && !params.next.startsWith("//") ? params.next : "";
   return (
     <main className="bg-[#fbfaf7] px-5 py-12 sm:px-8 sm:py-16">
       <div className="mx-auto grid max-w-6xl overflow-hidden border border-[#e8e2d8] bg-white lg:grid-cols-[1fr_0.9fr]">
@@ -63,8 +65,8 @@ export default function LoginPage() {
                 <p className="text-sm text-[#766e63]">Memuat formulir...</p>
               }
             >
-              <GuestGuard>
-                <LoginForm />
+              <GuestGuard next={next}>
+                <LoginForm next={next} />
               </GuestGuard>
             </Suspense>
 

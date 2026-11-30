@@ -4,6 +4,7 @@ import Link from "next/link";
 export default function JobListCard({ job, as: Heading = "h2" }) {
   return (
     <article className="group py-6">
+      {job.imageUrl && <Link href={`/lowongan/${job.id}`} aria-label={`Lihat lowongan ${job.title}`}><div role="img" aria-label={`Gambar lowongan ${job.title}`} className="mb-4 h-40 w-full bg-cover bg-center" style={{ backgroundImage: `url("${job.imageUrl}")` }} /></Link>}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <Heading className="text-base font-semibold leading-snug text-[#25211c] sm:text-lg">

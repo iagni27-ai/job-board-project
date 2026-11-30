@@ -15,6 +15,7 @@ async function readJson(request) {
 export async function POST(request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Belum login" }, { status: 401 });
+  if (user.role !== "pelamar") return NextResponse.json({ error: "Hanya pelamar yang dapat mengirim lamaran." }, { status: 403 });
 
   const parsed = applySchema.safeParse(await readJson(request));
   if (!parsed.success) {

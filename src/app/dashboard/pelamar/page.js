@@ -1,6 +1,7 @@
 import Link from "next/link";
 import DashboardHome from "@/components/auth/DashboardHome";
 import StatusBadge from "@/components/dashboard/StatusBadge";
+import ApplicationDocuments from "@/components/dashboard/ApplicationDocuments";
 import { requireRole } from "@/lib/auth/dal";
 import { listApplicationsForApplicant } from "@/lib/applications";
 
@@ -84,12 +85,21 @@ export default async function PelamarDashboardPage() {
             </p>
           </div>
 
-          <Link
-            href="/lowongan"
-            className="bg-[#29251f] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#a65f40]"
-          >
-            Cari Lowongan
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/dashboard/pelamar/profil"
+              className="border border-[#ded6ca] bg-white px-4 py-2.5 text-xs font-semibold text-[#29251f] transition-colors hover:border-[#a65f40] hover:text-[#a65f40]"
+            >
+              Profil &amp; CV
+            </Link>
+
+            <Link
+              href="/lowongan"
+              className="bg-[#29251f] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#a65f40]"
+            >
+              Cari Lowongan
+            </Link>
+          </div>
         </div>
 
         {applications.length === 0 ? (
@@ -132,6 +142,7 @@ export default async function PelamarDashboardPage() {
                   <p className="mt-1 text-xs text-[#655d52]">
                     {app.companyName}
                   </p>
+                  <ApplicationDocuments applicationId={app.id} documentCount={app.documentKeys?.length ?? 0} />
 
                   <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#a49a8e]">
                     <span>{app.jobLocation}</span>

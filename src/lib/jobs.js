@@ -62,7 +62,17 @@ function formatPostedAt(date) {
   return `${Math.floor(days / 365)} tahun lalu`;
 }
 
+function openJobWhere() {
+  return {
+    status: "aktif",
+    OR: [{ deadline: null }, { deadline: { gte: new Date() } }],
+  };
+}
+
 function mapJob(job) {
+  const isExpired = Boolean(job.deadline && job.deadline < new Date());
+  const isAcceptingApplications = job.status === "aktif" && !isExpired;
+
   return {
     id: job.id,
     title: job.title,
@@ -78,10 +88,15 @@ function mapJob(job) {
     postedAt: formatPostedAt(job.createdAt),
     logoColor: LOGO_COLOR,
     description: job.description,
+    imageUrl: job.imageKey && process.env.NEXT_PUBLIC_SUPABASE_URL
+      ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/job-images/${job.imageKey}`
+      : null,
     responsibilities: job.responsibilities ?? [],
     qualifications: job.qualifications ?? [],
     deadline: formatDate(job.deadline),
     status: job.status,
+    isExpired,
+    isAcceptingApplications,
     createdAt: job.createdAt,
   };
 }
@@ -100,9 +115,7 @@ export async function getCategories() {
 
 export async function getLocations() {
   const locations = await prisma.job.findMany({
-    where: {
-      status: "aktif",
-    },
+    where: openJobWhere(),
     distinct: ["location"],
     select: {
       location: true,
@@ -117,9 +130,7 @@ export async function getLocations() {
 
 export async function getJobTypes() {
   const jobTypes = await prisma.job.findMany({
-    where: {
-      status: "aktif",
-    },
+    where: openJobWhere(),
     distinct: ["jobType"],
     select: {
       jobType: true,
@@ -144,7 +155,7 @@ export async function getJobs(filters = {}) {
   } = filters;
 
   const where = {
-    status: "aktif",
+    ...openJobWhere(),
   };
 
   if (lokasi) {
@@ -264,15 +275,11 @@ export async function getJobById(id) {
   return mapJob(job);
 }
 
-export async function getOtherJobsByCompany(companyName, excludeId) {
+export async function getOtherJobsByCompany(companyId, excludeId) {
   const jobs = await prisma.job.findMany({
     where: {
-      status: "aktif",
-      company: {
-        is: {
-          name: companyName,
-        },
-      },
+      ...openJobWhere(),
+      companyId,
       id: {
         not: excludeId,
       },
@@ -297,9 +304,7 @@ export async function getCompanyById(id) {
     },
     include: {
       jobs: {
-        where: {
-          status: "aktif",
-        },
+        where: openJobWhere(),
         include: {
           company: true,
           category: true,

@@ -9,8 +9,8 @@ import { dashboardPathFor } from "@/lib/auth/roles";
 // Pengecekan ini sengaja TIDAK dilakukan di proxy.js. Proxy hanya melihat
 // cookie, jadi cookie lama (mis. setelah server restart, saat user di memori
 // sudah hilang) membuat /login -> /dashboard -> /login berputar tanpa henti.
-export default async function GuestGuard({ children }) {
+export default async function GuestGuard({ children, next = "" }) {
   const user = await getCurrentUser();
-  if (user) redirect(dashboardPathFor(user.role));
+  if (user) redirect(next || dashboardPathFor(user.role));
   return children;
 }

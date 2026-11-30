@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/dal";
 import LogoutButton from "@/components/auth/LogoutButton";
+import DashboardSidebarNav from "@/components/auth/DashboardSidebarNav";
 
 const roleLabels = {
   pelamar: "Pelamar",
@@ -11,11 +12,14 @@ const roleLabels = {
 const dashboardLinks = {
   pelamar: [
     { href: "/dashboard/pelamar", label: "Ringkasan" },
+    { href: "/dashboard/pelamar/profil", label: "Profil & CV" },
     { href: "/lowongan", label: "Cari Lowongan" },
     { href: "/perusahaan", label: "Daftar Perusahaan" },
   ],
   perusahaan: [
     { href: "/dashboard/perusahaan", label: "Ringkasan" },
+    { href: "/dashboard/perusahaan/lowongan", label: "Kelola Lowongan" },
+    { href: "/dashboard/perusahaan/profil", label: "Profil Perusahaan" },
     { href: "/perusahaan", label: "Daftar Perusahaan" },
     { href: "/lowongan", label: "Lihat Lowongan" },
   ],
@@ -84,27 +88,7 @@ export default async function DashboardHome({
                 Menu utama
               </p>
 
-              <ul className="space-y-1">
-                {links.map((link, index) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className={`flex items-center gap-3 px-3 py-2.5 text-sm transition-colors ${
-                        index === 0
-                          ? "bg-[#f7f1eb] font-semibold text-[#9c5b3c]"
-                          : "text-[#655d52] hover:bg-[#faf8f4] hover:text-[#29251f]"
-                      }`}
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          index === 0 ? "bg-[#a65f40]" : "bg-[#c9c0b5]"
-                        }`}
-                      />
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <DashboardSidebarNav links={links} />
             </nav>
 
             <div className="mt-6 border-t border-[#eee9e1] pt-5">
