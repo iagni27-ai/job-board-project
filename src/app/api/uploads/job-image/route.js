@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { createAdminClient, safeExtension } from "@/lib/supabase/admin";
 
-export const runtime = "nodejs";
+
 
 export async function POST(request) {
   const user = await getCurrentUser();

@@ -3,7 +3,6 @@ import { randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { createAdminClient, safeExtension } from "@/lib/supabase/admin";
 
-export const runtime = "nodejs";
 const TYPES = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
 
 export async function POST(request) {

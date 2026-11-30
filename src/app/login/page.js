@@ -7,9 +7,9 @@ export const metadata = {
   title: "Masuk",
 };
 
-export default async function LoginPage({ searchParams }) {
-  const params = await searchParams;
-  const next = typeof params?.next === "string" && params.next.startsWith("/") && !params.next.startsWith("//") ? params.next : "";
+// searchParams adalah data per-request. Karena cacheComponents aktif, tidak boleh
+// di-await di level halaman; dibaca di LoginPanel yang berada di dalam <Suspense>.
+export default function LoginPage({ searchParams }) {
   return (
     <main className="bg-[#fbfaf7] px-5 py-12 sm:px-8 sm:py-16">
       <div className="mx-auto grid max-w-6xl overflow-hidden border border-[#e8e2d8] bg-white lg:grid-cols-[1fr_0.9fr]">
@@ -65,9 +65,7 @@ export default async function LoginPage({ searchParams }) {
                 <p className="text-sm text-[#766e63]">Memuat formulir...</p>
               }
             >
-              <GuestGuard next={next}>
-                <LoginForm next={next} />
-              </GuestGuard>
+              <LoginPanel searchParams={searchParams} />
             </Suspense>
 
             <div className="mt-8 border-t border-[#eee9e1] pt-5">
@@ -85,5 +83,22 @@ export default async function LoginPage({ searchParams }) {
         </section>
       </div>
     </main>
+  );
+}
+
+async function LoginPanel({ searchParams }) {
+  const params = await searchParams;
+  // Hanya path internal yang boleh jadi tujuan redirect (cegah open redirect).
+  const next =
+    typeof params?.next === "string" &&
+    params.next.startsWith("/") &&
+    !params.next.startsWith("//")
+      ? params.next
+      : "";
+
+  return (
+    <GuestGuard next={next}>
+      <LoginForm next={next} />
+    </GuestGuard>
   );
 }

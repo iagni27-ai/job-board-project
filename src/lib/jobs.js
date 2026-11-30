@@ -1,5 +1,5 @@
-
 import { prisma } from "@/lib/prisma";
+import { connection } from "next/server";
 
 export const PAGE_SIZE = 4;
 
@@ -102,6 +102,9 @@ function mapJob(job) {
 }
 
 export async function getCategories() {
+  // Pakai waktu sekarang (new Date). Dengan cacheComponents, tandai sebagai
+  // data per-request dulu supaya prerender tidak gagal.
+  await connection();
   return prisma.category.findMany({
     select: {
       slug: true,
@@ -114,6 +117,9 @@ export async function getCategories() {
 }
 
 export async function getLocations() {
+  // Pakai waktu sekarang (new Date). Dengan cacheComponents, tandai sebagai
+  // data per-request dulu supaya prerender tidak gagal.
+  await connection();
   const locations = await prisma.job.findMany({
     where: openJobWhere(),
     distinct: ["location"],
@@ -129,6 +135,9 @@ export async function getLocations() {
 }
 
 export async function getJobTypes() {
+  // Pakai waktu sekarang (new Date). Dengan cacheComponents, tandai sebagai
+  // data per-request dulu supaya prerender tidak gagal.
+  await connection();
   const jobTypes = await prisma.job.findMany({
     where: openJobWhere(),
     distinct: ["jobType"],
@@ -143,6 +152,9 @@ export async function getJobTypes() {
 }
 
 export async function getJobs(filters = {}) {
+  // Pakai waktu sekarang (new Date). Dengan cacheComponents, tandai sebagai
+  // data per-request dulu supaya prerender tidak gagal.
+  await connection();
   const {
     q = "",
     lokasi = "",
@@ -260,6 +272,9 @@ export async function getJobs(filters = {}) {
 }
 
 export async function getJobById(id) {
+  // Pakai waktu sekarang (new Date). Dengan cacheComponents, tandai sebagai
+  // data per-request dulu supaya prerender tidak gagal.
+  await connection();
   const job = await prisma.job.findUnique({
     where: {
       id,
@@ -276,6 +291,9 @@ export async function getJobById(id) {
 }
 
 export async function getOtherJobsByCompany(companyId, excludeId) {
+  // Pakai waktu sekarang (new Date). Dengan cacheComponents, tandai sebagai
+  // data per-request dulu supaya prerender tidak gagal.
+  await connection();
   const jobs = await prisma.job.findMany({
     where: {
       ...openJobWhere(),
@@ -298,6 +316,9 @@ export async function getOtherJobsByCompany(companyId, excludeId) {
 }
 
 export async function getCompanyById(id) {
+  // Pakai waktu sekarang (new Date). Dengan cacheComponents, tandai sebagai
+  // data per-request dulu supaya prerender tidak gagal.
+  await connection();
   const company = await prisma.company.findUnique({
     where: {
       id,

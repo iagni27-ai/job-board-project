@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
 import { createAdminClient, safeExtension } from "@/lib/supabase/admin";
 
-export const runtime = "nodejs";
+
 
 export async function POST(request) {
   const user = await getCurrentUser();

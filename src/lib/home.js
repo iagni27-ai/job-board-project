@@ -1,7 +1,10 @@
-
 import { prisma } from "@/lib/prisma";
+import { connection } from "next/server";
 
 export async function getPopularCategories() {
+  // Pakai waktu sekarang (new Date). Dengan cacheComponents, tandai sebagai
+  // data per-request dulu supaya prerender tidak gagal.
+  await connection();
   const activeWhere = {
     status: "aktif",
     OR: [{ deadline: null }, { deadline: { gte: new Date() } }],
