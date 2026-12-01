@@ -43,4 +43,17 @@ Seed demo menyiapkan lima perusahaan, sepuluh lowongan, lima pelamar, lima CV PD
 
 Untuk undangan akun dari dashboard admin, atur **Authentication > URL Configuration** di Supabase: Site URL untuk alamat aplikasi dan Redirect URLs yang mencakup `http://localhost:3000/**` serta alamat deployment. Pengiriman email undangan juga bergantung pada konfigurasi email/SMTP Supabase.
 
+## Verifikasi email pendaftaran
+
+Pendaftaran mengarahkan tautan verifikasi ke `/auth/callback`, lalu aplikasi menampilkan konfirmasi berhasil di halaman masuk. Atur:
+
+1. Supabase Dashboard > **Authentication > URL Configuration**:
+   - **Site URL**: URL utama aplikasi, misalnya `https://job-board-project.vercel.app`.
+   - **Redirect URLs**: tambahkan `http://localhost:3000/auth/callback` dan `https://<domain-produksi>/auth/callback` (tambahkan URL preview Vercel bila dipakai).
+2. Lokal: isi `NEXT_PUBLIC_SITE_URL=http://localhost:3000` pada `.env`.
+3. Vercel: isi `NEXT_PUBLIC_SITE_URL` dengan URL publik produksi pada **Settings > Environment Variables**, lalu redeploy.
+4. Di **Authentication > Email Templates > Confirm signup**, gunakan tautan `{{ .ConfirmationURL }}`. Jangan menggantinya dengan URL localhost.
+
+Untuk email produksi yang andal, atur SMTP sendiri pada Supabase **Authentication > SMTP Settings**. Pengiriman bawaan Supabase memiliki batas untuk pengujian.
+
 Setelah selesai, mulai lagi server dengan `npm.cmd run dev`. Jika upload atau seed CV menampilkan bucket tidak ditemukan, jalankan ulang SQL pada langkah pertama di proyek Supabase yang URL-nya sama dengan `.env` lokal. Rincian akun dan status lamaran demo ada di [panduan data demo](demo-data.md).

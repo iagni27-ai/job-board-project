@@ -55,6 +55,14 @@ export async function register(_prevState, formData) {
   }
 
   const supabase = await createClient();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.NODE_ENV === "development" ? "http://localhost:3000" : "");
+  if (!siteUrl) {
+    return {
+      message: "URL aplikasi belum dikonfigurasi. Hubungi administrator.",
+      values,
+    };
+  }
 
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -63,6 +71,7 @@ export async function register(_prevState, formData) {
       data: {
         full_name: name,
       },
+      emailRedirectTo: `${siteUrl.replace(/\/$/, "")}/auth/callback`,
     },
   });
 

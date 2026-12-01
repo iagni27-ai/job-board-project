@@ -88,6 +88,7 @@ export default function LoginPage({ searchParams }) {
 
 async function LoginPanel({ searchParams }) {
   const params = await searchParams;
+  const verification = params?.verification;
   // Hanya path internal yang boleh jadi tujuan redirect (cegah open redirect).
   const next =
     typeof params?.next === "string" &&
@@ -98,6 +99,16 @@ async function LoginPanel({ searchParams }) {
 
   return (
     <GuestGuard next={next}>
+      {verification === "success" && (
+        <p role="status" className="mb-4 border border-green-200 bg-green-50 px-4 py-3 text-sm leading-6 text-green-700">
+          Email berhasil diverifikasi. Silakan masuk dengan akunmu.
+        </p>
+      )}
+      {verification === "failed" && (
+        <p role="alert" className="mb-4 border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700">
+          Tautan verifikasi tidak valid atau sudah kedaluwarsa. Minta tautan verifikasi baru lalu coba lagi.
+        </p>
+      )}
       <LoginForm next={next} />
     </GuestGuard>
   );

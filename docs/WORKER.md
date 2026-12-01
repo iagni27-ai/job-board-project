@@ -38,6 +38,8 @@ Prinsip penting:
 4. `DATABASE_URL` sama dengan yang dipakai aplikasi.
 5. Di Vercel isi `REDIS_URL` (produsen antrean berjalan di sana), plus variabel VAPID.
 
+   Untuk notifikasi benar-benar terkirim, jalankan `npm run worker` sebagai proses panjang di komputer yang hidup terus atau layanan worker seperti Railway/Render. Vercel hanya menjalankan aplikasi web/produsen antrean; ia tidak menjalankan worker yang menunggu terus-menerus. Set `REDIS_URL`, `DATABASE_URL`, dan ketiga variabel VAPID yang sama di layanan worker. Set `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, serta `REDIS_URL` juga di Vercel, lalu redeploy agar kunci publik masuk ke bundle browser.
+
 ## Menjalankan lokal
 
 1. Siapkan `.env` dengan `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `REDIS_URL`, dan `DATABASE_URL`. Jika belum punya pasangan kunci VAPID, jalankan `npm.cmd run vapid:generate`, lalu salin hasilnya ke `.env` (public key memakai awalan `NEXT_PUBLIC_`; private key jangan dibagikan).
