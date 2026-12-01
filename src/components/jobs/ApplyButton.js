@@ -16,7 +16,7 @@ export default function ApplyButton({
   const [documents, setDocuments] = useState([]);
 
   const base =
-    "mt-6 block w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600";
+    "mt-6 block w-full cursor-pointer bg-[#29251f] px-4 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-[#a65f40] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-[#29251f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a65f40]";
 
   if (!isOpen) {
     return (
@@ -35,7 +35,7 @@ export default function ApplyButton({
         <Link href={`/login?next=${encodeURIComponent(`/lowongan/${jobId}`)}`} className={base}>
           Lamar Sekarang
         </Link>
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-[#81786c]">
           Belum login? Kamu akan diarahkan ke halaman masuk.
         </p>
       </>
@@ -44,7 +44,7 @@ export default function ApplyButton({
 
   if (role !== "pelamar") {
     return (
-      <p className="mt-6 text-sm text-slate-500">
+      <p className="mt-6 text-sm text-[#81786c]">
         Hanya akun pelamar yang bisa melamar lowongan.
       </p>
     );
@@ -87,9 +87,9 @@ export default function ApplyButton({
 
   return (
     <>
-      <label className="mt-5 block text-xs font-medium text-slate-700">
+      <label className="mt-5 block text-xs font-medium text-[#655d52]">
         Berkas tambahan (opsional, PDF/DOC/DOCX; maks. 5 file)
-        <input type="file" multiple accept=".pdf,.doc,.docx" onChange={(event) => setDocuments(Array.from(event.target.files ?? []).slice(0, 5))} className="mt-2 block w-full text-xs" />
+        <input type="file" multiple accept=".pdf,.doc,.docx" onChange={(event) => setDocuments(Array.from(event.target.files ?? []).slice(0, 5))} className="mt-2 block w-full text-xs text-[#655d52] file:mr-3 file:cursor-pointer file:border file:border-[#d9cabc] file:bg-[#fbf4ef] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#9c5b3c] hover:file:bg-[#f4e9df]" />
       </label>
       {!hasCv && <p className="mt-2 text-xs text-amber-700">CV wajib ada. <Link className="underline" href="/dashboard/pelamar/profil">Unggah CV di profil</Link></p>}
       <button type="button" onClick={apply} disabled={state.pending || state.ok} className={base}>
@@ -98,7 +98,7 @@ export default function ApplyButton({
       {state.message && (
         <p
           role={state.ok ? "status" : "alert"}
-          className={`mt-2 text-xs ${state.ok ? "text-emerald-700" : "text-rose-600"}`}
+          className={`mt-2 text-xs ${state.ok ? "text-emerald-700" : "text-red-700"}`}
         >
           {state.message}
         </p>
