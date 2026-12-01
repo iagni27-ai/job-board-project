@@ -10,7 +10,8 @@
     "lint": "eslint",
     "vapid:generate": "node scripts/generate-vapid-keys.mjs",
     "worker": "node --env-file=.env worker/index.mjs",
-    "worker:inspect": "node --env-file=.env worker/inspect.mjs"
+    "worker:inspect": "node --env-file=.env worker/inspect.mjs",
+    "db:seed:demo": "node --env-file=.env scripts/seed-demo-data.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

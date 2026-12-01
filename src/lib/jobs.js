@@ -194,37 +194,18 @@ export async function getJobs(filters = {}) {
     }
   }
 
-  const keyword = q.trim();
+  // Pecah pencarian menjadi kata agar "front end" juga cocok dengan
+  // "Frontend". Setiap potongan harus ditemukan di salah satu kolom.
+  const keywords = q.trim().split(/\s+/).filter(Boolean);
 
-  if (keyword) {
-    where.OR = [
-      {
-        title: {
-          contains: keyword,
-          mode: "insensitive",
-        },
-      },
-      {
-        company: {
-          is: {
-            name: {
-              contains: keyword,
-              mode: "insensitive",
-            },
-          },
-        },
-      },
-      {
-        category: {
-          is: {
-            name: {
-              contains: keyword,
-              mode: "insensitive",
-            },
-          },
-        },
-      },
-    ];
+  if (keywords.length) {
+    where.AND = keywords.map((keyword) => ({
+      OR: [
+        { title: { contains: keyword, mode: "insensitive" } },
+        { company: { is: { name: { contains: keyword, mode: "insensitive" } } } },
+        { category: { is: { name: { contains: keyword, mode: "insensitive" } } } },
+      ],
+    }));
   }
 
   // Filter gaji minimum:

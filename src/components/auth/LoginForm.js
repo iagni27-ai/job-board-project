@@ -18,6 +18,11 @@ const DEMO_ACCOUNTS = [
     email: "demo.perusahaan@jobboard.test",
     password: "KELOMPOK5",
   },
+  {
+    role: "Admin",
+    email: "demo.admin@jobboard.test",
+    password: "KELOMPOK5",
+  },
 ];
 
 export default function LoginForm({ next = "" }) {

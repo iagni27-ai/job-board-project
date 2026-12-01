@@ -25,9 +25,7 @@ export default function CvUpload({ hasCv }) {
   return <form onSubmit={submit} className="mt-4 space-y-3">
     <div>
       <label htmlFor="applicant-cv" className="block text-xs font-medium text-[#655d52]">Pilih CV (PDF/DOC/DOCX, maksimal 10 MB)</label>
-      <input id="applicant-cv" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(event) => setFile(event.target.files?.[0] ?? null)} className="sr-only" />
-      <label htmlFor="applicant-cv" className="mt-2 inline-flex cursor-pointer items-center border border-[#d9cabc] bg-[#fbf4ef] px-4 py-2.5 text-xs font-semibold text-[#9c5b3c] hover:bg-[#f4e9df]">Pilih berkas</label>
-      <span className="ml-3 text-xs text-[#655d52]">{file?.name ?? "Belum ada file dipilih"}</span>
+      <input id="applicant-cv" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(event) => setFile(event.target.files?.[0] ?? null)} className="mt-2 block w-full cursor-pointer text-xs text-[#655d52] file:mr-3 file:cursor-pointer file:border file:border-[#d9cabc] file:bg-[#fbf4ef] file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-[#9c5b3c] hover:file:bg-[#f4e9df]" />
     </div>
     <button type="submit" disabled={pending || !file} className="cursor-pointer bg-[#29251f] px-4 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{pending ? "Mengunggah..." : hasCv ? "Ganti CV" : "Unggah CV"}</button>
     {message && <p role={error ? "alert" : "status"} className={`text-xs ${error ? "text-red-700" : "text-emerald-700"}`}>{message}</p>}

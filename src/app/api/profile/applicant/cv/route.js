@@ -16,7 +16,9 @@ export async function POST(request) {
   const key = `${user.id}/${randomUUID()}.${ext}`;
   const storage = createAdminClient().storage.from("application-files");
   const { error } = await storage.upload(key, file, { contentType: file.type || "application/octet-stream", upsert: false });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return NextResponse.json({ error: /bucket not found/i.test(error.message)
+    ? 'Bucket "application-files" belum dibuat di Supabase Storage. Ikuti panduan docs/supabase-storage.md.'
+    : error.message }, { status: 500 });
   await prisma.applicantProfile.upsert({ where: { userId: user.id }, create: { userId: user.id, cvKey: key }, update: { cvKey: key } });
   return NextResponse.json({ key });
 }

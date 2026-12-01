@@ -24,7 +24,9 @@ export async function POST(request) {
     const { error } = await storage.upload(key, file, { contentType: TYPES[ext], upsert: false });
     if (error) {
       if (keys.length) await storage.remove(keys);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ error: /bucket not found/i.test(error.message)
+        ? 'Bucket "application-files" belum dibuat di Supabase Storage. Ikuti panduan docs/supabase-storage.md.'
+        : error.message }, { status: 500 });
     }
     keys.push(key);
   }

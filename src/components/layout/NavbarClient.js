@@ -80,9 +80,10 @@ export default function NavbarClient({ user, dashboardHref }) {
         <Link
           href="/"
           onClick={closeMenu}
-          className="w-fit text-xl font-semibold tracking-tight text-[#25211c]"
+          className="flex w-fit items-center gap-2.5 text-xl font-semibold tracking-tight text-[#25211c]"
         >
-          {siteName}
+          <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#29251f] text-xs font-bold tracking-tight text-white">JB</span>
+          <span>{siteName}</span>
         </Link>
 
         <ul className="hidden items-center gap-8 md:flex">

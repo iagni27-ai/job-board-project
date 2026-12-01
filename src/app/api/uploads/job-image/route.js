@@ -14,6 +14,8 @@ export async function POST(request) {
   if (!ext || !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) return NextResponse.json({ error: "Pilih gambar JPG, PNG, atau WebP maksimal 5 MB." }, { status: 400 });
   const key = `${user.id}/${randomUUID()}.${ext}`;
   const { error } = await createAdminClient().storage.from("job-images").upload(key, file, { contentType: file.type, upsert: false });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return NextResponse.json({ error: /bucket not found/i.test(error.message)
+    ? 'Bucket "job-images" belum dibuat di Supabase Storage. Ikuti panduan docs/supabase-storage.md.'
+    : error.message }, { status: 500 });
   return NextResponse.json({ key });
 }

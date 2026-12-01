@@ -4,10 +4,10 @@ import { prisma } from "@/lib/prisma";
 
 // Query database adalah data per-request. Karena cacheComponents aktif, harus
 // dibaca di dalam <Suspense>; di luar itu next build gagal saat prerender.
-export default function PerusahaanPage() {
+export default function PerusahaanPage({ searchParams }) {
   return (
     <Suspense fallback={<PerusahaanSkeleton />}>
-      <PerusahaanList />
+      <PerusahaanList searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -35,8 +35,17 @@ function PerusahaanSkeleton() {
   );
 }
 
-async function PerusahaanList() {
+async function PerusahaanList({ searchParams }) {
+  const params = await searchParams;
+  const query = typeof params?.q === "string" ? params.q.trim() : "";
   const companies = await prisma.company.findMany({
+    where: query ? {
+      OR: [
+        { name: { contains: query, mode: "insensitive" } },
+        { location: { contains: query, mode: "insensitive" } },
+        { description: { contains: query, mode: "insensitive" } },
+      ],
+    } : undefined,
     include: {
       jobs: {
         where: {
@@ -68,13 +77,15 @@ async function PerusahaanList() {
           </p>
         </div>
 
-        <div className="mb-6 flex items-center justify-between border-b border-[#e8e2d8] pb-4">
-          <h2 className="font-medium text-[#25211c]">
-            Daftar Perusahaan
-          </h2>
-          <span className="text-sm text-[#766d62]">
-            {companies.length} perusahaan
-          </span>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#e8e2d8] pb-4">
+          <h2 className="font-medium text-[#25211c]">Daftar Perusahaan</h2>
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-[#766d62]">{companies.length} perusahaan</span>
+            <form action="/perusahaan" role="search" aria-label="Cari perusahaan" className="flex border border-[#dcd5ca] bg-white">
+              <input name="q" defaultValue={query} placeholder="Cari perusahaan..." className="w-44 px-3 py-2 text-sm outline-none sm:w-56" />
+              <button className="bg-[#25211c] px-3 text-xs font-semibold text-white">Cari</button>
+            </form>
+          </div>
         </div>
 
         {companies.length === 0 ? (

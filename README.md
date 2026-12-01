@@ -37,3 +37,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ## Setup Supabase Storage untuk gambar lowongan dan dokumen lamaran
 
 Ikuti [panduan Supabase Storage](docs/supabase-storage.md) untuk membuat bucket dan menjalankan migrasi Prisma sebelum mencoba fitur upload.
+
+## Data contoh
+
+Untuk menambahkan lima perusahaan dan sepuluh lowongan contoh ke database Supabase, ikuti [panduan data contoh](docs/demo-data.md).

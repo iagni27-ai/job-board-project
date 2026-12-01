@@ -79,6 +79,26 @@ export default function JobSearch({
   const [values, setValues] = useState(initial);
   const [error, setError] = useState("");
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  useEffect(() => {
+    const query = values.q.trim();
+    if (query.length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/jobs/suggestions?q=${encodeURIComponent(query)}`, { signal: controller.signal });
+        if (response.ok) setSuggestions((await response.json()).suggestions ?? []);
+      } catch (error) {
+        if (error.name !== "AbortError") setSuggestions([]);
+      }
+    }, 180);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [values.q]);
 
   const initialKey = JSON.stringify(initial);
   const [syncedKey, setSyncedKey] = useState(initialKey);
@@ -252,7 +272,7 @@ export default function JobSearch({
         aria-label="Cari lowongan"
         className="grid gap-2 border border-[#dcd5ca] bg-white p-2 sm:grid-cols-[1fr_15rem_auto]"
       >
-        <div>
+        <div className="relative">
           <label htmlFor="q" className="sr-only">
             Posisi, perusahaan, atau keahlian
           </label>
@@ -261,10 +281,24 @@ export default function JobSearch({
             name="q"
             type="search"
             value={values.q}
-            onChange={handleText}
+            onChange={(event) => { handleText(event); setShowSuggestions(true); }}
+            onFocus={() => setShowSuggestions(true)}
+            onBlur={() => window.setTimeout(() => setShowSuggestions(false), 120)}
             placeholder="Posisi, perusahaan, atau keahlian"
             className="h-11 w-full border-0 bg-transparent px-3 text-sm text-[#25211c] outline-none placeholder:text-[#958c80]"
           />
+          {showSuggestions && suggestions.length > 0 && (
+            <ul role="listbox" aria-label="Saran lowongan" className="absolute inset-x-0 top-full z-30 border border-[#e8e2d8] bg-white shadow-lg">
+              {suggestions.map((item) => (
+                <li key={item.id} role="option" aria-selected="false">
+                  <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => { setValues((prev) => ({ ...prev, q: item.title })); setShowSuggestions(false); apply({ ...values, q: item.title }); }} className="block w-full px-4 py-3 text-left hover:bg-[#faf8f4]">
+                    <span className="block text-sm font-medium text-[#25211c]">{item.title}</span>
+                    <span className="mt-0.5 block text-xs text-[#766e63]">{item.company}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <div className="border-t border-[#e8e2d8] sm:border-t-0 sm:border-l">
