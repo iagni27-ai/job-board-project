@@ -90,7 +90,7 @@ export default function HeroSection() {
             </div>
           </div>
 
-          <div className="hidden lg:block">
+          <div className="mx-auto block w-full max-w-[460px] lg:max-w-none">
             <div className="relative border border-[#e2d9cc] bg-[#f2eee6] p-8">
               <div className="flex items-center justify-between border-b border-[#dcd3c6] pb-5">
                 <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8a8175]">
@@ -99,7 +99,28 @@ export default function HeroSection() {
                 <span className="text-xs text-[#9a6a4e]">01 / 01</span>
               </div>
 
-              <div className="py-12">
+              <div className="relative my-5 overflow-hidden rounded-lg bg-[#e9e2d6]">
+                <svg viewBox="0 0 460 250" role="img" aria-label="Ilustrasi seseorang menemukan peluang karier baru" className="h-auto w-full">
+                  <rect width="460" height="250" fill="#E9E2D6" />
+                  <circle cx="365" cy="65" r="36" fill="#D9A77E" />
+                  <path d="M24 204h412M45 204V117h70v87m15 0V88h83v116m13 0v-68h64v68m14 0v-99h87v99" fill="#D8CFBF" stroke="#BBAF9D" strokeWidth="2" />
+                  <path d="M58 137h14m19 0h14M142 108h17m18 0h17m-52 27h17m18 0h17M317 128h18m18 0h18m-53 25h18m18 0h18" stroke="#F7F3EC" strokeWidth="6" strokeLinecap="round" />
+                  <path d="M0 202c55-20 105-15 153 0s104 17 154 0 102-16 153 1v47H0z" fill="#B7C3AE" />
+                  <path d="M180 207c0-32 15-53 37-53s37 21 37 53v24h-74z" fill="#A65F40" />
+                  <circle cx="217" cy="136" r="22" fill="#C88D69" />
+                  <path d="M196 134c2-20 14-31 29-29 14 1 22 13 20 27-12-2-24-9-30-17-4 9-11 16-19 19" fill="#332D27" />
+                  <path d="M188 229h60l15 15h-90z" fill="#29251F" />
+                  <rect x="265" y="172" width="72" height="47" rx="5" fill="#FBFAF7" stroke="#D8CDBD" />
+                  <path d="M278 186h44m-44 10h31m-31 10h37" stroke="#A65F40" strokeWidth="3" strokeLinecap="round" />
+                  <path d="m105 55 6 12 13 2-9 9 2 13-12-6-11 6 2-13-10-9 14-2z" fill="#B65B35" />
+                </svg>
+                <div className="absolute bottom-3 left-3 rounded-lg border border-[#e8e2d8] bg-white/95 p-2.5 shadow-lg sm:bottom-4 sm:left-4">
+                  <p className="text-[9px] font-semibold uppercase tracking-[.14em] text-[#8a8175]">Peluang untukmu</p>
+                  <p className="mt-1 text-xs font-semibold text-[#29251f]">Frontend Developer</p>
+                </div>
+              </div>
+
+              <div className="py-6 sm:py-8">
                 <p className="text-sm text-[#766e63]">
                   Karier bukan hanya tentang pekerjaan.
                 </p>

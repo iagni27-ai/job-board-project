@@ -6,10 +6,30 @@ import { useState } from "react";
 import { navLinks, siteName } from "@/data/site";
 import { logout } from "@/app/actions/auth";
 
-function AuthLinks({ user, dashboardHref, closeMenu, mobile = false }) {
+function AuthLinks({ user, dashboardHref, avatarUrl, closeMenu, mobile = false }) {
   if (user) {
+    const profileHref = user.role === "pelamar"
+      ? "/dashboard/pelamar/profil"
+      : user.role === "perusahaan"
+        ? "/dashboard/perusahaan/profil"
+        : dashboardHref;
+    const initials = user.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "U";
+
     return (
       <>
+        <Link
+          href={profileHref}
+          onClick={closeMenu}
+          aria-label={`Buka profil ${user.name}`}
+          className={`flex items-center gap-2 rounded-full hover:bg-[#f2eee6] ${mobile ? "mr-4 min-w-0 py-1 pr-3" : "mr-1 px-2 py-1"}`}
+        >
+          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dfd4c5] bg-[#f2e6da] bg-cover bg-center text-xs font-bold text-[#8e5034]" style={avatarUrl ? { backgroundImage: `url("${avatarUrl}")` } : undefined}>
+            <span className={avatarUrl ? "sr-only" : ""}>{initials}</span>
+          </span>
+          <span className={`${mobile ? "max-w-[12rem]" : "max-w-[5.5rem] xl:max-w-[8rem]"} truncate text-xs font-semibold text-[#51483e]`}>
+            {user.name || "Profil saya"}
+          </span>
+        </Link>
         <Link
           href={dashboardHref}
           onClick={closeMenu}
@@ -67,7 +87,7 @@ function AuthLinks({ user, dashboardHref, closeMenu, mobile = false }) {
   );
 }
 
-export default function NavbarClient({ user, dashboardHref }) {
+export default function NavbarClient({ user, dashboardHref, avatarUrl }) {
   const [isOpen, setIsOpen] = useState(false);
 
   function closeMenu() {
@@ -103,6 +123,7 @@ export default function NavbarClient({ user, dashboardHref }) {
           <AuthLinks
             user={user}
             dashboardHref={dashboardHref}
+            avatarUrl={avatarUrl}
             closeMenu={closeMenu}
           />
         </div>
@@ -155,6 +176,7 @@ export default function NavbarClient({ user, dashboardHref }) {
             <AuthLinks
               user={user}
               dashboardHref={dashboardHref}
+              avatarUrl={avatarUrl}
               closeMenu={closeMenu}
               mobile
             />

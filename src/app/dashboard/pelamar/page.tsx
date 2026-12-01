@@ -8,6 +8,7 @@ import ApplicationDocuments from "@/components/dashboard/ApplicationDocuments";
 import { requireRole } from "@/lib/auth/dal";
 import { listApplicationsForApplicant } from "@/lib/applications";
 import { pelamarListQuerySchema } from "@/lib/validation/application";
+import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
   title: "Dashboard Pelamar",
@@ -54,6 +55,12 @@ export default async function PelamarDashboardPage({
 
   const { items, counts, total, page, totalPages } =
     await listApplicationsForApplicant(user.id, query.page);
+  const notifications = await prisma.notification.findMany({
+    where: { userId: user.id, applicationId: { not: null } },
+    select: { id: true, title: true, body: true, createdAt: true },
+    orderBy: { createdAt: "desc" },
+    take: 5,
+  });
 
   return (
     <DashboardHome title="Dashboard Pelamar">
@@ -84,13 +91,24 @@ export default async function PelamarDashboardPage({
       </div>
 
       <section className="mt-6 border border-[#e8e2d8] bg-white p-5">
-        <h2 className="text-base font-semibold text-[#29251f]">Notifikasi</h2>
+        <h2 className="text-base font-semibold text-[#29251f]">Pemberitahuan lamaran</h2>
 
-        <p className="mt-1 mb-4 text-xs text-[#91877b]">
-          Dapatkan pemberitahuan di browser saat perusahaan menerima atau menolak lamaranmu.
+        <p className="mt-1 text-xs text-[#91877b]">
+          Hasil keputusan tetap tersimpan di sini. Notifikasi browser adalah pilihan tambahan.
         </p>
 
+        {notifications.length ? <ul className="mt-4 divide-y divide-[#eee9e1] border-y border-[#eee9e1]">
+          {notifications.map((notification) => <li key={notification.id} className="py-3">
+            <p className="text-sm font-semibold text-[#29251f]">{notification.title}</p>
+            <p className="mt-1 text-xs leading-5 text-[#655d52]">{notification.body}</p>
+            <time className="mt-1 block text-[11px] text-[#91877b]" dateTime={notification.createdAt.toISOString()}>{dateFormatter.format(notification.createdAt)}</time>
+          </li>)}
+        </ul> : <p className="mt-4 border-y border-[#eee9e1] py-3 text-xs text-[#81786c]">Belum ada perubahan status. Jika perusahaan membuat keputusan, pemberitahuannya tampil di sini.</p>}
+
+        <div className="mt-4">
+          <p className="mb-2 text-xs font-semibold text-[#51483e]">Notifikasi browser (opsional)</p>
         <PushSettings />
+        </div>
       </section>
 
       <section className="mt-6 border border-[#e8e2d8] bg-white">

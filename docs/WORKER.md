@@ -38,6 +38,15 @@ Prinsip penting:
 4. `DATABASE_URL` sama dengan yang dipakai aplikasi.
 5. Di Vercel isi `REDIS_URL` (produsen antrean berjalan di sana), plus variabel VAPID.
 
+## Menjalankan lokal
+
+1. Siapkan `.env` dengan `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `REDIS_URL`, dan `DATABASE_URL`. Jika belum punya pasangan kunci VAPID, jalankan `npm.cmd run vapid:generate`, lalu salin hasilnya ke `.env` (public key memakai awalan `NEXT_PUBLIC_`; private key jangan dibagikan).
+2. Jalankan aplikasi pada terminal pertama: `npm.cmd run dev`.
+3. Jalankan worker pada terminal kedua: `npm.cmd run worker`. Terminal worker perlu terus hidup saat pengujian push.
+4. Login sebagai pelamar, buka dashboard, tekan **Aktifkan notifikasi**, lalu izinkan notifikasi di browser. Browser perlu mendukung Web Push; di deployment gunakan HTTPS.
+
+Tanpa VAPID dan Redis/worker, push browser memang belum aktif. Keputusan lamaran tetap disimpan di riwayat dan pemberitahuan dalam dashboard pelamar. Tombol **Email konfirmasi** pada kandidat yang diterima membuka aplikasi email pengguna dengan teks tindak lanjut; aplikasi tidak mengirim email otomatis dan tidak memerlukan password Gmail.
+
 ## Menjalankan worker
 
 ```bash

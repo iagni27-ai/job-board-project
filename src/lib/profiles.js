@@ -43,6 +43,8 @@ export async function getApplicantProfile(user) {
     education: profile?.education ?? "",
     location: profile?.location ?? "",
     cvKey: profile?.cvKey ?? null,
+    avatarKey: profile?.avatarKey ?? null,
+    avatarUrl: profile?.avatarKey ? "/api/profile/applicant/avatar" : null,
   };
 }
 

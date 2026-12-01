@@ -21,7 +21,7 @@ export const getCurrentUser = cache(async () => {
 
   const user = await findUserById(authUser.id);
 
-  return user;
+  return user?.isActive ? user : null;
 });
 
 export async function requireUser() {

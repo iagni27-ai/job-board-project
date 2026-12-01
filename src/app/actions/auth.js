@@ -162,12 +162,13 @@ export async function login(_prevState, formData) {
 
   const user = await findUserById(data.user.id);
 
-  if (!user) {
+  if (!user || !user.isActive) {
     await supabase.auth.signOut();
 
     return {
-      message:
-        "Profil pengguna tidak ditemukan. Silakan hubungi administrator.",
+      message: user
+        ? "Akun ini sedang dinonaktifkan. Hubungi administrator."
+        : "Profil pengguna tidak ditemukan. Silakan hubungi administrator.",
       values,
     };
   }

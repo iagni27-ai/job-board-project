@@ -10,7 +10,7 @@ function mapUser(user) {
     name: user.fullName || "Pengguna",
     email: user.email,
     role: user.role,
-    isActive: true,
+    isActive: user.isActive ?? true,
   };
 }
 

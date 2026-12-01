@@ -3,12 +3,14 @@ import { requireRole } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
 import DashboardHome from "@/components/auth/DashboardHome";
 import AdminControls from "@/components/dashboard/AdminControls";
+import AdminCategories from "@/components/dashboard/AdminCategories";
+import AdminUsers from "@/components/dashboard/AdminUsers";
 
 export const metadata = { title: "Dashboard Admin" };
 
 export default async function AdminDashboardPage() {
-  await requireRole("admin");
-  const [userCount, companyCount, jobCount, applicationCount, companies, jobs, applications] = await Promise.all([
+  const currentUser = await requireRole("admin");
+  const [userCount, companyCount, jobCount, applicationCount, companies, jobs, applications, users, categories] = await Promise.all([
     prisma.user.count(),
     prisma.company.count(),
     prisma.job.count(),
@@ -24,6 +26,14 @@ export default async function AdminDashboardPage() {
     prisma.application.findMany({
       select: { id: true, status: true, appliedAt: true, applicant: { select: { fullName: true, email: true } }, job: { select: { title: true, company: { select: { name: true } } } } },
       orderBy: { appliedAt: "desc" }, take: 8,
+    }),
+    prisma.user.findMany({
+      select: { id: true, email: true, fullName: true, role: true, isActive: true, createdAt: true },
+      orderBy: { createdAt: "desc" }, take: 100,
+    }),
+    prisma.category.findMany({
+      select: { id: true, name: true, slug: true, _count: { select: { jobs: true } } },
+      orderBy: { name: "asc" },
     }),
   ]);
 
@@ -61,6 +71,11 @@ export default async function AdminDashboardPage() {
             </li>)}
           </ul> : <p className="py-6 text-sm text-[#81786c]">Belum ada lowongan.</p>}
         </div>
+      </section>
+
+      <section className="mt-6 grid gap-6 xl:grid-cols-2">
+        <AdminCategories categories={categories} />
+        <AdminUsers users={users} currentUserId={currentUser.id} />
       </section>
 
       <section className="mt-6 border border-[#e8e2d8] bg-white p-5 sm:p-6">

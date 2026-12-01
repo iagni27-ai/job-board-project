@@ -44,6 +44,7 @@ model User {
   email             String   @unique
   fullName          String?  @map("full_name")
   role              UserRole @default(pelamar)
+  isActive          Boolean  @default(true) @map("is_active")
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -79,6 +80,7 @@ model ApplicantProfile {
   education String?
   location  String?
   cvKey     String?  @map("cv_key")
+  avatarKey String?  @map("avatar_key")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

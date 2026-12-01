@@ -181,6 +181,7 @@ export type CompanyApplicantItem = {
   phone: string;
   education: string;
   location: string;
+  avatarKey: string | null;
 };
 
 export type CompanyApplicantList = {
@@ -244,7 +245,7 @@ export async function listApplicantsForCompany(
         select: {
           fullName: true,
           email: true,
-          applicantProfile: { select: { phone: true, education: true, location: true } },
+          applicantProfile: { select: { phone: true, education: true, location: true, avatarKey: true } },
         },
       },
       job: { select: { id: true, title: true } },
@@ -279,6 +280,7 @@ export async function listApplicantsForCompany(
       phone: row.applicant.applicantProfile?.phone || "",
       education: row.applicant.applicantProfile?.education || "",
       location: row.applicant.applicantProfile?.location || "",
+      avatarKey: row.applicant.applicantProfile?.avatarKey || null,
     })),
     total,
     page,

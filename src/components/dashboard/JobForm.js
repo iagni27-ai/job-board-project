@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toFieldErrors } from "@/lib/auth/schemas";
@@ -49,10 +49,25 @@ export default function JobForm({
     imageKey: initialJob?.imageKey ?? "",
   });
   const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(initialJob?.imageUrl ?? "");
+  const previewRef = useRef("");
 
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [pending, setPending] = useState(false);
+
+  useEffect(() => () => {
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+  }, []);
+
+  function handleImageChange(event) {
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    const file = event.target.files?.[0] ?? null;
+    setImageFile(file);
+    const preview = file ? URL.createObjectURL(file) : (initialJob?.imageUrl ?? "");
+    previewRef.current = file ? preview : "";
+    setImagePreview(preview);
+  }
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -155,10 +170,13 @@ export default function JobForm({
       )}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <label htmlFor="jobImage" className="block text-sm font-semibold text-[#383128]">Gambar lowongan (JPG, PNG, WebP; maks. 5 MB)</label>
-          <input id="jobImage" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setImageFile(event.target.files?.[0] ?? null)} className="mt-2 block w-full text-sm" />
-          {initialJob?.imageUrl && !imageFile && <div role="img" aria-label="Gambar lowongan saat ini" className="mt-3 h-48 max-w-xl bg-cover bg-center" style={{ backgroundImage: `url("${initialJob.imageUrl}")` }} />}
+        <div className="sm:col-span-2 rounded-xl border border-dashed border-[#cfc2b2] bg-[#faf8f4] p-5 sm:p-6">
+          <label htmlFor="jobImage" className="block text-sm font-semibold text-[#383128]">Gambar lowongan <span className="font-normal text-[#81786c]">(opsional, JPG/PNG/WebP, maks. 5 MB)</span></label>
+          <p className="mt-1 text-xs leading-5 text-[#81786c]">Pilih gambar dari perangkatmu. Gambar akan muncul di kartu lowongan setelah diterbitkan.</p>
+          <input id="jobImage" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} className="mt-4 block w-full cursor-pointer rounded-lg border border-[#e2d9cc] bg-white p-2 text-sm text-[#51483e] file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#29251f] file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#a65f40]" />
+          <p className="mt-2 text-xs text-[#655d52]">{imageFile ? `File dipilih: ${imageFile.name}` : imagePreview ? "Gambar saat ini" : "Belum ada gambar dipilih"}</p>
+          {imagePreview && <div role="img" aria-label={imageFile ? `Pratinjau ${imageFile.name}` : "Gambar lowongan saat ini"} className="mt-4 h-48 w-full max-w-xl rounded-lg border border-[#e8e2d8] bg-white bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url("${imagePreview}")` }} />}
+          {imageFile && <button type="button" onClick={() => { if (previewRef.current) URL.revokeObjectURL(previewRef.current); previewRef.current = ""; setImageFile(null); setImagePreview(initialJob?.imageUrl ?? ""); const input = document.getElementById("jobImage"); if (input) input.value = ""; }} className="mt-3 text-xs font-semibold text-[#9c5b3c] underline underline-offset-4">Hapus pilihan gambar</button>}
         </div>
         <div className="sm:col-span-2">
           <label

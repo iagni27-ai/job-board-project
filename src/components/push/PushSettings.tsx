@@ -32,7 +32,7 @@ async function postJson(url: string, method: "POST" | "DELETE", body: unknown) {
 const INFO: Partial<Record<Status, string>> = {
   loading: "Memeriksa dukungan browser...",
   unsupported: "Browser ini tidak mendukung notifikasi. Coba Chrome, Edge, atau Firefox terbaru.",
-  "no-key": "Notifikasi belum dikonfigurasi di server.",
+  "no-key": "Notifikasi browser belum diaktifkan di server. Hasil lamaran tetap bisa dilihat pada pemberitahuan di atas.",
   denied:
     "Izin notifikasi diblokir. Ubah lewat pengaturan situs di browser (ikon gembok di address bar), lalu muat ulang halaman.",
 };
@@ -55,6 +55,9 @@ export default function PushSettings() {
         "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
       if (!supported) return !cancelled && setStatus("unsupported");
       if (!VAPID_PUBLIC_KEY) return !cancelled && setStatus("no-key");
+      const configResponse = await fetch("/api/push/status", { cache: "no-store" });
+      const config = await configResponse.json().catch(() => ({ configured: false }));
+      if (!configResponse.ok || !config.configured) return !cancelled && setStatus("no-key");
       if (Notification.permission === "denied") return !cancelled && setStatus("denied");
 
       const registration = await navigator.serviceWorker.getRegistration("/sw.js");

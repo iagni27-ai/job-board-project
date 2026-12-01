@@ -5,6 +5,7 @@ import DashboardPagination from "@/components/dashboard/DashboardPagination";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import StatusButtons from "@/components/dashboard/StatusButtons";
 import ApplicationDocuments from "@/components/dashboard/ApplicationDocuments";
+import ApplicantAvatar from "@/components/dashboard/ApplicantAvatar";
 import { requireRole } from "@/lib/auth/dal";
 import { listApplicantsForCompany, statusLabel } from "@/lib/applications";
 import {
@@ -226,10 +227,12 @@ export default async function PerusahaanDashboardPage({
                       key={applicant.id}
                       className="flex flex-col gap-4 px-5 py-4 lg:flex-row lg:items-center lg:justify-between"
                     >
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#29251f]">
-                          {applicant.name}
-                        </p>
+                      <div className="flex min-w-0 items-start gap-3">
+                        <ApplicantAvatar applicationId={applicant.id} name={applicant.name} hasAvatar={Boolean(applicant.avatarKey)} />
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-[#29251f]">
+                            {applicant.name}
+                          </p>
 
                         <p className="mt-1 break-all text-xs text-[#81786c]">
                           {applicant.email}
@@ -247,7 +250,8 @@ export default async function PerusahaanDashboardPage({
                           </Link>{" "}
                           · {dateFormatter.format(applicant.appliedAt)}
                         </p>
-                        <ApplicationDocuments applicationId={applicant.id} documentCount={applicant.documentKeys.length} />
+                          <ApplicationDocuments applicationId={applicant.id} documentCount={applicant.documentKeys.length} />
+                        </div>
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-end">
@@ -257,6 +261,14 @@ export default async function PerusahaanDashboardPage({
                           applicationId={applicant.id}
                           status={applicant.status}
                         />
+                        {applicant.status === "diterima" && (
+                          <a
+                            href={`mailto:${encodeURIComponent(applicant.email)}?subject=${encodeURIComponent(`Tindak lanjut lamaran - ${applicant.jobTitle}`)}&body=${encodeURIComponent(`Halo ${applicant.name},\n\nSelamat, lamaran kamu untuk posisi ${applicant.jobTitle} di perusahaan kami diterima. Kami ingin menghubungi kamu untuk membahas tahapan berikutnya. Silakan balas email ini untuk mengatur jadwal.\n\nSalam,\nTim Rekrutmen`)}`}
+                            className="border border-[#d9cabc] px-3 py-2 text-xs font-semibold text-[#9c5b3c] hover:bg-[#fbf4ef]"
+                          >
+                            Email konfirmasi
+                          </a>
+                        )}
                       </div>
                     </div>
                   ))}

@@ -16,6 +16,31 @@ export default function ApplicantProfileForm({ initialProfile }) {
   const [errors, setErrors] = useState({});
   const [statusMessage, setStatusMessage] = useState(null);
   const [pending, setPending] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState(initialProfile.avatarUrl ?? "");
+  const [avatarMessage, setAvatarMessage] = useState("");
+  const [avatarPending, setAvatarPending] = useState(false);
+
+  async function uploadAvatar(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setAvatarPending(true);
+    setAvatarMessage("");
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await fetch("/api/profile/applicant/avatar", { method: "POST", body: formData });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Foto profil gagal diunggah.");
+      setAvatarUrl(data.avatarUrl);
+      setAvatarMessage("Foto profil berhasil diperbarui.");
+      router.refresh();
+    } catch (cause) {
+      setAvatarMessage(cause.message || "Foto profil gagal diunggah.");
+    } finally {
+      setAvatarPending(false);
+      event.target.value = "";
+    }
+  }
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -88,6 +113,18 @@ export default function ApplicantProfileForm({ initialProfile }) {
           {statusMessage.text}
         </div>
       )}
+
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-[#eee9e1] bg-[#faf8f4] p-4">
+        <div role="img" aria-label={avatarUrl ? `Foto profil ${values.fullName || "pelamar"}` : "Avatar inisial pelamar"} className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-[#e8e2d8] bg-[#f2e6da] bg-cover bg-center text-xl font-bold text-[#8e5034]" style={avatarUrl ? { backgroundImage: `url("${avatarUrl}")` } : undefined}>
+          {!avatarUrl && (values.fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "P")}
+        </div>
+        <div className="min-w-0 flex-1">
+          <label htmlFor="applicant-avatar" className="block text-sm font-semibold text-[#383128]">Foto profil <span className="font-normal text-[#81786c]">(opsional)</span></label>
+          <p className="mt-1 text-xs text-[#81786c]">JPG, PNG, atau WebP, maksimal 3 MB. Foto privat; perusahaan hanya dapat melihatnya saat kamu melamar ke lowongannya.</p>
+          <input id="applicant-avatar" type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadAvatar} disabled={avatarPending} className="mt-3 block w-full cursor-pointer text-xs text-[#51483e] file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#29251f] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-[#a65f40] disabled:opacity-50" />
+          {(avatarPending || avatarMessage) && <p role={avatarPending ? "status" : avatarMessage.includes("gagal") ? "alert" : "status"} className="mt-2 text-xs text-[#655d52]">{avatarPending ? "Mengunggah foto..." : avatarMessage}</p>}
+        </div>
+      </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
