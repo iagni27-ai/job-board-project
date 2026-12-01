@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { PrismaClient } from "@prisma/client";
 import Link from "next/link";
 import DashboardHome from "@/components/auth/DashboardHome";
 import DashboardPagination from "@/components/dashboard/DashboardPagination";
@@ -8,7 +9,14 @@ import ApplicationDocuments from "@/components/dashboard/ApplicationDocuments";
 import { requireRole } from "@/lib/auth/dal";
 import { listApplicationsForApplicant } from "@/lib/applications";
 import { pelamarListQuerySchema } from "@/lib/validation/application";
+<<<<<<< Updated upstream
 import { prisma } from "@/lib/prisma";
+=======
+import { prisma as prismaClient } from "@/lib/prisma";
+
+// src/lib/prisma.js bertipe any; beri tipe eksplisit agar callback .map() ter-infer (sama seperti applications.ts).
+const prisma: PrismaClient = prismaClient;
+>>>>>>> Stashed changes
 
 export const metadata: Metadata = {
   title: "Dashboard Pelamar",
