@@ -1,6 +1,7 @@
 import "server-only";
 import type { ApplicationStatus, Prisma, PrismaClient } from "@prisma/client";
 import { prisma as prismaClient } from "@/lib/prisma";
+import { enqueuePushNotification } from "@/lib/queue";
 import type { ApplyInput, DecisionStatus } from "@/lib/validation/application";
 const prisma: PrismaClient = prismaClient;
 // Semua fungsi menerima `user` hasil getCurrentUser(). Identitas dan role
@@ -320,24 +321,31 @@ export async function updateApplicationStatus(
     });
     if (count === 0) return null;
 
-    // Antrean notifikasi untuk worker Web Push (Minggu 4). Idempotent lewat
-    // idempotencyKey: klik ganda tidak menggandakan notifikasi.
-    await tx.notification.createMany({
-      data: [
-        {
-          userId: application.applicantId,
-          applicationId: application.id,
-          title: "Status lamaran diperbarui",
-          body: `Lamaran kamu untuk "${application.job.title}" ${label}.`,
-          idempotencyKey: `application:${application.id}:${status}`,
-        },
-      ],
-      skipDuplicates: true,
+    // Baris notifikasi (status "antre") disimpan dalam transaksi yang sama dengan
+    // perubahan status. Idempotent lewat idempotencyKey: klik ganda tidak
+    // menggandakan notifikasi.
+    const notification = await tx.notification.upsert({
+      where: { idempotencyKey: `application:${application.id}:${status}` },
+      create: {
+        userId: application.applicantId,
+        applicationId: application.id,
+        title: "Status lamaran diperbarui",
+        body: `Lamaran kamu untuk "${application.job.title}" ${label}.`,
+        idempotencyKey: `application:${application.id}:${status}`,
+      },
+      update: {},
+      select: { id: true },
     });
 
-    return { id: application.id, status };
+    return { id: application.id, status, notificationId: notification.id };
   });
 
   if (!updated) return alreadyDecided;
-  return { application: updated };
+
+  // Masuk antrean SETELAH transaksi commit. Fungsi ini tidak pernah melempar
+  // error: jika Redis bermasalah, status lamaran tetap tersimpan dan worker
+  // menyusul notifikasi berstatus "antre" lewat rekonsiliasi (worker/index.mjs).
+  await enqueuePushNotification(updated.notificationId);
+
+  return { application: { id: updated.id, status: updated.status } };
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import DashboardHome from "@/components/auth/DashboardHome";
 import DashboardPagination from "@/components/dashboard/DashboardPagination";
+import PushSettings from "@/components/push/PushSettings";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import ApplicationDocuments from "@/components/dashboard/ApplicationDocuments";
 import { requireRole } from "@/lib/auth/dal";
@@ -81,6 +82,16 @@ export default async function PelamarDashboardPage({
           description="Lamaran tidak dilanjutkan"
         />
       </div>
+
+      <section className="mt-6 border border-[#e8e2d8] bg-white p-5">
+        <h2 className="text-base font-semibold text-[#29251f]">Notifikasi</h2>
+
+        <p className="mt-1 mb-4 text-xs text-[#91877b]">
+          Dapatkan pemberitahuan di browser saat perusahaan menerima atau menolak lamaranmu.
+        </p>
+
+        <PushSettings />
+      </section>
 
       <section className="mt-6 border border-[#e8e2d8] bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee9e1] px-5 py-5">

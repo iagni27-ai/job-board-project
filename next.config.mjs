@@ -2,6 +2,8 @@
 const nextConfig = {
   /* config options here */
   cacheComponents: true,
+  // BullMQ/ioredis dipakai di server sebagai paket Node biasa, jangan di-bundle.
+  serverExternalPackages: ["bullmq", "ioredis"],
   partialPrefetching: true,
   // Sertakan Prisma Client hasil generate (termasuk query engine) ke bundle serverless Vercel.
   outputFileTracingIncludes: {
